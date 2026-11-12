@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/components/SignOutButton";
+import { AppHeader } from "@/components/AppHeader";
 import { SupabaseSetupNotice } from "@/components/SupabaseSetupNotice";
 import { isSupabaseConfigured } from "@/lib/supabase/configured";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -42,25 +42,32 @@ export default async function LecturerCoursesPage() {
   if (!profile.approved) redirect("/pending");
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Courses</h1>
-          <p className="mt-2 text-neutral-600">
-            Create a course, add the class list, and start a session when class
-            begins.
+    <div className="min-h-screen">
+      <AppHeader />
+      <main className="mx-auto max-w-3xl px-6 py-12">
+        <p className="flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink/45">
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-coral" />
+          Lecturer
+        </p>
+        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">
+          Courses
+        </h1>
+        <p className="mt-2 leading-7 text-ink/65">
+          Create a course, add the class list, and start a session when class
+          begins.
+        </p>
+
+        <div className="mt-8 rounded-3xl border border-dashed border-ink/20 bg-white/60 p-8 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-ink text-lg font-bold text-chalk">
+            C
+          </span>
+          <h2 className="mt-4 font-semibold">No courses yet</h2>
+          <p className="mt-2 text-sm leading-6 text-ink/60">
+            Course creation is being wired up next. The database schema is
+            already in place.
           </p>
         </div>
-        <SignOutButton />
-      </div>
-
-      <div className="mt-8 rounded-xl border border-dashed border-neutral-300 p-8 text-center">
-        <h2 className="font-medium">No courses yet</h2>
-        <p className="mt-2 text-sm text-neutral-600">
-          Course creation is being wired up next. The database schema is already
-          in place.
-        </p>
-      </div>
+      </main>
     </div>
   );
 }

@@ -16,11 +16,11 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <label className="block">
-      <span className="text-sm font-medium text-neutral-700">{label}</span>
+      <span className="text-sm font-medium text-ink/70">{label}</span>
       <input
         name={name}
         type={type}
-        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 outline-none focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10"
+        className="mt-1 w-full rounded-xl border border-ink/15 bg-white/80 px-3.5 py-2.5 text-ink outline-none transition placeholder:text-ink/30 focus:border-coral focus:ring-2 focus:ring-coral/20"
         {...rest}
       />
     </label>

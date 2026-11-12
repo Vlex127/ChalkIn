@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F8F6F2" />
+    <title>ChalkIn is offline</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f8f6f2;
+        color: #25232b;
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 420px;
+        border: 1px solid #e8e3de;
+        border-top: 4px solid #ff725e;
+        border-radius: 20px;
+        background: #ffffff;
+        padding: 32px;
+        box-shadow: 0 12px 40px rgb(37 35 43 / 0.08);
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: #25232b;
+        color: #f8f6f2;
+        font-size: 28px;
+        font-weight: 700;
+      }
+      h1 {
+        margin: 20px 0 8px;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 12px;
+        color: #5f5a63;
+        line-height: 1.6;
+      }
+      button {
+        width: 100%;
+        margin-top: 12px;
+        border: 0;
+        border-radius: 12px;
+        background: #25232b;
+        color: #f8f6f2;
+        padding: 12px 16px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #3a3640;
+      }
+      a {
+        color: #25232b;
+      }
+      .hint {
+        margin-top: 16px;
+        font-size: 13px;
+        color: #7a747f;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">C</div>
+      <h1>You are offline</h1>
+      <p>
+        ChalkIn cannot reach the network right now. Check-ins already saved on
+        this phone are safe and will sync when you reconnect.
+      </p>
+      <p>Reconnect to load the latest classes and attendance.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+      <p class="hint">
+        If you opened this from a home screen shortcut, close and reopen the app
+        after your connection returns.
+      </p>
+    </main>
+  </body>
+</html>

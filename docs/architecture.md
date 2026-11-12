@@ -15,10 +15,14 @@ records sync when a connection returns.
 - Offline core modules under `lib/` (device keys, IndexedDB queue, sync engine).
 - Server route `app/api/sync/route.ts` that verifies device signatures and calls
   the database ingest functions.
-- Initial migration at `supabase/migrations/0001_init.sql` with tables, RLS, and
-  RPCs. It has not been run against a real Supabase project yet.
+- Initial migration at `supabase/migrations/20261112192000_init.sql` with tables,
+  RLS, and RPCs. It is applied to the live project and the signup trigger, role
+  defaults, login, and RLS were verified against it.
+- PWA shell: `public/sw.js` caches the app shell and static assets,
+  `public/manifest.json` and the icons make it installable, and
+  `components/PwaRegister.tsx` handles registration and install prompts.
 
-The auth screens, dashboards, and service worker are not built yet.
+The dashboards, roster upload, and attendance screens are not built yet.
 
 ## Stack
 
@@ -29,7 +33,7 @@ The auth screens, dashboards, and service worker are not built yet.
 | Styling    | Tailwind CSS                                  |
 | Backend    | Supabase (Postgres, Auth, RLS)                |
 | Validation | Zod                                           |
-| Offline    | IndexedDB (`idb`) + service worker (planned)  |
+| Offline    | IndexedDB (`idb`) + service worker (`public/sw.js`) |
 | Crypto     | Web Crypto ECDSA P-256 device keys            |
 | Tests      | Vitest (planned)                              |
 
@@ -39,6 +43,11 @@ The auth screens, dashboards, and service worker are not built yet.
 app/
   page.tsx                 landing page
   api/sync/route.ts        verify signatures, call ingest_* with service role
+components/
+  PwaRegister.tsx          service worker registration + install prompt
+public/
+  sw.js                    app-shell and static asset cache
+  offline.html             offline fallback
 lib/
   code.ts                  6-digit code generator
   crypto/canonical.ts      canonical string shared by signer and verifier
@@ -48,7 +57,7 @@ lib/
   offline/sync.ts          batch sync, retry, status refresh
   supabase/client.ts       browser Supabase client
 supabase/
-  migrations/0001_init.sql tables, RLS policies, verification, RPCs
+  migrations/20261112192000_init.sql tables, RLS policies, verification, RPCs
 docs/
   flows/                   lecturer and student screen flows
   offline-queue.md         earlier queue sketch
@@ -115,7 +124,8 @@ For each pending submission, the server checks:
 - Put `SUPABASE_SERVICE_ROLE_KEY` in server-only env vars. Never prefix it with
   `NEXT_PUBLIC_`.
 - Enable `pg_cron` and schedule the commented `sweep_pending` job.
-- Apply `supabase/migrations/0001_init.sql` to a fresh dev project first.
+- Apply `supabase/migrations/20261112192000_init.sql` to a fresh dev project
+  before pointing the app at it.
 
 ## Known gaps
 

@@ -1,5 +1,5 @@
 -- ChalkIn: initial schema, RLS, and server functions
--- Put this at supabase/migrations/0001_init.sql (or paste into the SQL editor).
+-- Located at supabase/migrations/20261112192000_init.sql.
 --
 -- Design rules:
 --  * Clients (anon / authenticated) can READ what RLS allows and call a few RPCs.

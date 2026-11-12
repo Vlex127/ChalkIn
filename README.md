@@ -9,9 +9,9 @@ returns. It is built for large classes and patchy data.
 ## Status
 
 Early build. The landing page, offline core, sync route, initial database
-migration, and auth screens exist. The migration and auth flows have not been
-run against a live Supabase project yet, so treat them as untested. Dashboards,
-roster upload, and the service worker are next.
+migration, auth screens, and PWA shell exist. The migration is applied to a live
+Supabase project and the signup trigger, role defaults, login, and RLS were
+verified against it. Dashboards and roster upload are next.
 
 ## Stack
 
@@ -46,14 +46,15 @@ pnpm lint    # eslint
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in real values. `.env.local` is
+Copy `.env.example` to `.env` (or `.env.local`) and fill in real values. Both are
 git-ignored.
 
-| Variable                        | Used by         | Notes                       |
-| ------------------------------- | --------------- | --------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | client + server | Supabase project URL        |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | Public anon key             |
-| `SUPABASE_SERVICE_ROLE_KEY`     | server only     | Never expose to the browser |
+| Variable                        | Used by         | Notes                          |
+| ------------------------------- | --------------- | ------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | client + server | Supabase project URL           |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | Publishable or anon key        |
+| `SUPABASE_SERVICE_ROLE_KEY`     | server only     | Never expose to the browser    |
+| `SUPABASE_DB_PASSWORD`          | Supabase CLI    | Never expose to the browser    |
 
 `/api/sync` needs the service role key. It must never be prefixed with
 `NEXT_PUBLIC_`.
@@ -70,7 +71,7 @@ lib/
   supabase/          browser, server, and service-role clients
 supabase/migrations/ database schema, RLS, and RPCs
 docs/                architecture, flows, and notes
-public/              static assets and web manifest
+public/              static assets, manifest, service worker, offline fallback
 middleware.ts        session refresh and route guards
 ```
 
@@ -101,16 +102,18 @@ page, but auth pages show a setup notice until the variables are set.
 
 ## Database setup
 
-The migration lives at `supabase/migrations/0001_init.sql`. Apply it to a fresh
-Supabase dev project before running the app:
+The initial migration is `supabase/migrations/20261112192000_init.sql` and is
+already applied to the live project. For a fresh project, link it and push:
 
 ```bash
+supabase link --project-ref <project-ref>
 supabase db push
 ```
 
-Or paste it into the Supabase SQL editor. Enable `pg_cron` and schedule the
-commented `sweep_pending` job. See [`docs/architecture.md`](docs/architecture.md)
-for the RLS and verification rules.
+Or paste the migration into the Supabase SQL editor. Enable `pg_cron` and
+schedule the commented `sweep_pending` job. See
+[`docs/architecture.md`](docs/architecture.md) for the RLS and verification
+rules.
 
 ## How sync works
 
@@ -119,6 +122,15 @@ for the RLS and verification rules.
 3. The route verifies the device signature and calls the ingest RPCs with the
    service role key.
 4. Verification (code, time window, roster, location, duplicates) runs in SQL.
+
+## PWA
+
+`public/sw.js` caches the app shell and static assets, and falls back to
+`public/offline.html` when a navigation cannot reach the network. The manifest
+and icons live in `public/`. `components/PwaRegister.tsx` registers the service
+worker in production builds and shows an install prompt on Android or Add to
+Home Screen instructions on iOS. Signing out clears cached pages so the next
+account cannot read them offline.
 
 ## Testing
 
@@ -130,8 +142,8 @@ and `pnpm lint` before pushing.
 
 1. Landing page and project docs (done)
 2. Offline core and `/api/sync` (done)
-3. Supabase auth screens and role routing (done, pending a live project)
-4. PWA service worker and install prompt
+3. Supabase auth screens and role routing (done, verified against a live project)
+4. PWA service worker and install prompt (done)
 5. Lecturer dashboard, roster upload, and reports
 6. Vitest coverage for signing and sync logic
 

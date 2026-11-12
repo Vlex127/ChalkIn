@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { PwaRegister } from "@/components/PwaRegister";
 import "./globals.css";
 
 const SITE_URL = "https://chalkin.com";
@@ -87,7 +88,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a0a0a",
+  themeColor: "#F8F6F2",
 };
 
 export default function RootLayout({
@@ -97,7 +98,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="antialiased">
+      <body className="min-h-screen bg-chalk font-sans text-ink antialiased">
         {/* Organization/WebSite structured data — adjust to your real entity */}
         <JsonLd
           data={{
@@ -109,6 +110,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <PwaRegister />
       </body>
     </html>
   );

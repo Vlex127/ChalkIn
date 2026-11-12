@@ -45,18 +45,21 @@ export function LecturerSignupForm() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 font-medium text-white hover:bg-neutral-700 disabled:opacity-60"
+          className="w-full rounded-xl bg-ink px-4 py-2.5 font-semibold text-chalk transition hover:bg-ink/90 disabled:opacity-60"
         >
           {pending ? "Creating account..." : "Create account"}
         </button>
       </form>
 
-      <p className="mt-4 text-sm text-neutral-500">
+      <p className="mt-4 text-sm leading-6 text-ink/55">
         Lecturer accounts need approval before courses and sessions are enabled.
       </p>
-      <p className="mt-4 text-sm text-neutral-600">
+      <p className="mt-4 text-sm text-ink/60">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-neutral-900 underline">
+        <Link
+          href="/login"
+          className="font-semibold text-ink underline decoration-coral decoration-2 underline-offset-2 transition hover:text-ink/70"
+        >
           Log in
         </Link>
       </p>

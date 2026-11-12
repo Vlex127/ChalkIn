@@ -22,10 +22,10 @@ export default async function LoginPage({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">
+      <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
         Log in
       </h1>
-      <p className="mt-2 text-sm text-neutral-600">
+      <p className="mt-2 text-sm leading-6 text-ink/65">
         Use the email you signed up with.
       </p>
       <LoginForm

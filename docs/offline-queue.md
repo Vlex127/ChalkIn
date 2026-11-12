@@ -1,7 +1,7 @@
 > Earlier sketch. The final design uses ECDSA device keys and the
 > `ingest_submissions` / `ingest_sessions` RPCs. See
 > [`architecture.md`](architecture.md) and
-> [`../supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql).
+> [`../supabase/migrations/20261112192000_init.sql`](../supabase/migrations/20261112192000_init.sql).
 
 # Database model (Supabase / Postgres)
 

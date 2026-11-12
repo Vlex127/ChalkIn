@@ -41,19 +41,19 @@ export default async function PendingPage() {
   if (profile.role !== "lecturer" || profile.approved) redirect("/dashboard");
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-16">
-      <p className="w-fit rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+    <div>
+      <p className="w-fit rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
         Awaiting approval
       </p>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">
+      <h1 className="mt-4 font-display text-2xl font-bold tracking-tight">
         Your lecturer account is pending
       </h1>
-      <p className="mt-3 text-neutral-600">
+      <p className="mt-3 text-sm leading-6 text-ink/65">
         {profile.full_name ? `Thanks, ${profile.full_name}. ` : ""}
         An admin needs to approve your account before you can create courses and
         start sessions.
       </p>
-      <div className="mt-8">
+      <div className="mt-6">
         <SignOutButton />
       </div>
     </div>

@@ -2,11 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --chalk: #f8f6f2;
+  --ink: #25232b;
+  --coral: #ff725e;
+  --lavender: #a78bfa;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  background: #ffffff;
-  color: #0a0a0a;
+  background: var(--chalk);
+  color: var(--ink);
+}
+
+.brand-canvas {
+  background:
+    radial-gradient(
+      circle at 15% 15%,
+      rgba(255, 114, 94, 0.12),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 85% 10%,
+      rgba(167, 139, 250, 0.12),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 80% 85%,
+      rgba(255, 114, 94, 0.08),
+      transparent 35%
+    ),
+    var(--chalk);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .wordmark-letter-wrap {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .wordmark-underline {
+    animation: none !important;
+    transform: scaleX(1) rotate(-2deg) !important;
+  }
+
+  .wordmark:hover .wordmark-letter {
+    animation: none !important;
+  }
 }
