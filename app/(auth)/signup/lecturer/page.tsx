@@ -16,12 +16,15 @@ export const metadata: Metadata = {
 export default function LecturerSignupPage() {
   return (
     <>
-      <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
-        Lecturer sign up
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/65">
+        Lecturer account
+      </p>
+      <h1 className="mt-3 text-pretty font-display text-3xl font-bold tracking-tight text-ink">
+        Request lecturer access
       </h1>
-      <p className="mt-2 text-sm leading-6 text-ink/65">
-        Create an account with your staff number. An admin will approve it
-        before courses go live.
+      <p className="mt-3 text-sm leading-6 text-ink/70">
+        Create an account with your staff number. An admin reviews every
+        lecturer request.
       </p>
       <LecturerSignupForm />
     </>

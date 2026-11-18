@@ -13,258 +13,241 @@ export const metadata: Metadata = {
 
 const GITHUB_URL = "https://github.com/Vlex127/ChalkIn";
 
-const steps = [
+const constraints = [
   {
-    title: "Start a session",
-    body: "The lecturer opens the course and starts a session. ChalkIn generates a short check-in code that is only valid for that class period.",
+    title: "One sheet moves through the room",
+    body: "In a large class, attendance can take longer than the opening lecture notes.",
   },
   {
-    title: "Students check in offline",
-    body: "Students enter the code on their phone. No data connection is needed — the check-in is saved on the device and queued for sync.",
+    title: "A crowded hall weakens the signal",
+    body: "Online-only tools stall at the exact moment hundreds of students need them.",
   },
   {
-    title: "Sync when there is signal",
-    body: "Once the phone reaches a network, queued check-ins upload and the lecturer sees a clean attendance record for the session.",
-  },
-];
-
-const problems = [
-  {
-    title: "Proxy attendance",
-    body: "A friend signs for a friend. There is no reliable way to tell who was actually in the room.",
+    title: "Names are difficult to verify",
+    body: "A signature confirms that someone held the pen, not that the right student attended.",
   },
   {
-    title: "Lost sheets",
-    body: "Sheets get misplaced or damaged, and the course record is incomplete before the semester ends.",
-  },
-  {
-    title: "Manual entry",
-    body: "Someone has to type names into a spreadsheet, which costs time and introduces errors.",
+    title: "The same record gets typed twice",
+    body: "Paper attendance still has to become a spreadsheet before anyone can use it.",
   },
 ];
 
-const features = [
+const workflow = [
   {
-    title: "Works without network",
-    body: "Check-ins are written to the device first. A dead network in a 400-seat lecture hall does not stop the class.",
+    title: "Open the session",
+    body: "The lecturer starts attendance for one course and receives a short-lived code.",
   },
   {
-    title: "Built for low-end phones",
-    body: "A small install, light pages, and no video. The app targets the Android phones students actually carry.",
+    title: "Save the check-in",
+    body: "The student enters the code. ChalkIn writes the record to the phone before upload.",
   },
   {
-    title: "Time-boxed check-in codes",
-    body: "Codes expire when the session ends, so a code shared after class does not count.",
+    title: "Verify on sync",
+    body: "When data returns, the server checks the time window, class list, and duplicates.",
+  },
+];
+
+const principles = [
+  {
+    title: "Local-first record",
+    body: "A weak connection does not erase a check-in that was already saved on the device.",
   },
   {
-    title: "One record per student",
-    body: "A student cannot check in twice for the same session. Duplicates are rejected on sync.",
+    title: "Short-lived session codes",
+    body: "Each code belongs to one class period and stops working when the session closes.",
   },
   {
-    title: "Lecturer reports",
-    body: "See attendance per session, per course, and per student, then export the sheet for departmental records.",
+    title: "Class-list checks",
+    body: "Matric and staff details are matched against the records the institution recognises.",
   },
   {
-    title: "No paper sheets",
-    body: "No signing a ragged sheet at the door and no transcribing names into a spreadsheet later.",
+    title: "Traceable receipts",
+    body: "Every queued submission keeps an identifier so its path from phone to server can be followed.",
   },
 ];
 
 export default function HomePage() {
   return (
-    <div className="brand-canvas min-h-screen text-ink">
-      <header className="sticky top-0 z-30 border-b border-ink/10 bg-chalk/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <Link href="/" className="inline-flex shrink-0" aria-label="ChalkIn home">
-            <AnimatedWordmark size="sm" />
+    <div className="brand-canvas min-h-dvh overflow-x-hidden text-ink">
+      <header className="sticky top-0 z-30 border-b border-ink/15 bg-chalk">
+        <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 shrink-0 items-center"
+            aria-label="ChalkIn home"
+          >
+            <AnimatedWordmark size="sm" decorative />
           </Link>
-          <nav aria-label="Primary" className="flex items-center gap-4 text-sm">
+          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
             <a
               href="#how-it-works"
-              className="hidden text-ink/60 transition hover:text-ink sm:inline"
+              className="hidden min-h-11 items-center px-3 text-sm font-semibold text-ink/70 transition-colors hover:text-ink sm:inline-flex"
             >
               How it works
             </a>
-            <a
-              href="#features"
-              className="hidden text-ink/60 transition hover:text-ink sm:inline"
-            >
-              Features
-            </a>
             <Link
               href="/login"
-              className="text-ink/60 transition hover:text-ink"
+              className="inline-flex min-h-11 items-center whitespace-nowrap px-2 text-sm font-semibold text-ink/70 transition-colors hover:text-ink sm:px-3"
             >
               Log in
             </Link>
             <Link
               href="/signup/student"
-              className="rounded-full bg-ink px-4 py-2 font-medium text-chalk transition hover:bg-ink/90"
+              aria-label="Student sign up"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-coral px-3 text-xs font-bold text-ink transition-colors hover:bg-coral/85 sm:px-4 sm:text-sm"
             >
-              Get started
+              Sign up
             </Link>
           </nav>
         </div>
       </header>
 
-      <main>
-        <section className="relative overflow-hidden">
-          <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
+      <main id="main-content">
+        <section className="border-b border-ink/15">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-24">
             <div>
-              <p className="flex w-fit items-center gap-2 rounded-full border border-coral/30 bg-coral/10 px-3 py-1 text-xs font-semibold text-ink">
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-coral"
-                />
-                Offline-first attendance
+              <AnimatedWordmark
+                size="md"
+                animated
+                className="mb-10 justify-start"
+              />
+              <p className="border-l-4 border-coral pl-3 text-xs font-bold uppercase tracking-[0.18em] text-ink/70">
+                Built for unreliable networks
               </p>
-              <h1 className="mt-6 max-w-2xl text-balance font-display text-4xl font-black leading-[1.02] tracking-[-0.04em] sm:text-5xl lg:text-6xl">
-                Attendance that works when the network does not.
+              <h1 className="mt-6 max-w-3xl text-balance font-display text-[clamp(2.75rem,7vw,4.75rem)] font-black leading-[0.98] tracking-[-0.045em]">
+                Take attendance in the room. Sync it when the network returns.
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-8 text-ink/70">
-                ChalkIn lets lecturers take class attendance without internet and
-                syncs automatically when signal returns. Built for Nigerian
-                universities, where classes are large and data is not always
-                there.
+              <p className="mt-6 max-w-xl text-pretty text-lg leading-8 text-ink/75">
+                ChalkIn saves check-ins on the student&apos;s phone first, then
+                verifies them when data is available. Class can continue while
+                the network catches up.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/signup/student"
-                  className="rounded-full bg-coral px-5 py-3 font-semibold text-ink shadow-soft transition hover:bg-coral/90"
+                  className="inline-flex min-h-12 items-center rounded-lg bg-ink px-5 font-semibold text-chalk transition-colors hover:bg-ink/90"
                 >
-                  Create a student account
+                  Create student account
                 </Link>
                 <Link
                   href="/signup/lecturer"
-                  className="rounded-full border border-ink/15 bg-white/60 px-5 py-3 font-semibold text-ink transition hover:border-ink/30 hover:bg-white"
+                  className="inline-flex min-h-12 items-center rounded-lg border border-ink/40 bg-paper px-5 font-semibold text-ink transition-colors hover:border-ink/60"
                 >
-                  Lecturer sign up
+                  Request lecturer access
                 </Link>
-                <a
-                  href="#how-it-works"
-                  className="px-2 py-3 text-sm font-medium text-ink/60 transition hover:text-ink"
-                >
-                  See how it works
-                </a>
               </div>
-              <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-ink/10 pt-6">
-                <div>
-                  <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/40">
-                    Works offline
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold">No signal needed</dd>
-                </div>
-                <div>
-                  <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/40">
-                    Built for
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold">Large classes</dd>
-                </div>
-                <div>
-                  <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink/40">
-                    Syncs
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold">
-                    When data returns
-                  </dd>
-                </div>
-              </dl>
+              <p className="mt-7 max-w-lg text-sm leading-6 text-ink/65">
+                Early build: account access, database rules, offline queueing,
+                and the installable app shell are in place.
+              </p>
             </div>
 
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-coral/20 via-lavender/20 to-transparent blur-2xl"
-              />
-              <div className="relative rounded-[2rem] border border-ink/10 bg-white/75 p-6 shadow-soft backdrop-blur sm:p-8">
-                <AnimatedWordmark size="lg" className="mx-auto" />
-                <p className="mt-5 text-center text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-ink/45">
-                  Offline attendance for Nigerian universities
-                </p>
-                <div className="mt-7 space-y-3">
-                  {steps.map((step, index) => (
-                    <div
-                      key={step.title}
-                      className="flex items-center gap-3 rounded-2xl border border-ink/10 bg-chalk/70 px-4 py-3"
-                    >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-xs font-bold text-chalk">
-                        {index + 1}
-                      </span>
-                      <span className="text-sm font-medium">{step.title}</span>
+            <aside aria-label="Example offline check-in receipt" className="lg:pl-2">
+              <div className="border-2 border-ink bg-paper shadow-[8px_8px_0_#FF725E]">
+                <div className="flex items-start justify-between gap-4 border-b-2 border-ink px-5 py-4">
+                  <div>
+                    <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-ink/65">
+                      Attendance receipt
+                    </p>
+                    <p className="mt-1 font-display text-xl font-bold">CSC 301</p>
+                  </div>
+                  <span className="border border-ink/30 px-2 py-1 font-mono text-xs font-semibold tabular-nums">
+                    CHK-0184
+                  </span>
+                </div>
+
+                <div className="px-5 py-6 sm:px-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink/65">
+                    Session code
+                  </p>
+                  <p className="mt-2 font-mono text-[clamp(2.4rem,12vw,4.5rem)] font-black leading-none tracking-[0.08em] tabular-nums">
+                    482 193
+                  </p>
+
+                  <dl className="mt-7 border-y border-ink/20 text-sm">
+                    <div className="grid grid-cols-[7rem_1fr] gap-4 border-b border-ink/15 py-3">
+                      <dt className="font-medium text-ink/65">Course</dt>
+                      <dd className="font-semibold">Operating Systems</dd>
                     </div>
-                  ))}
+                    <div className="grid grid-cols-[7rem_1fr] gap-4 border-b border-ink/15 py-3">
+                      <dt className="font-medium text-ink/65">Record</dt>
+                      <dd className="font-semibold">Saved on this phone</dd>
+                    </div>
+                    <div className="grid grid-cols-[7rem_1fr] gap-4 py-3">
+                      <dt className="font-medium text-ink/65">Network</dt>
+                      <dd className="font-semibold">Not required yet</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-ink px-5 py-4 text-chalk">
+                  <span className="flex items-center gap-2 text-sm font-semibold">
+                    <span aria-hidden="true" className="h-2.5 w-2.5 bg-coral" />
+                    Waiting to sync
+                  </span>
+                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-chalk/70">
+                    Safe to close
+                  </span>
                 </div>
               </div>
-            </div>
+            </aside>
           </div>
         </section>
 
-        <section
-          aria-labelledby="problem-heading"
-          className="border-y border-ink/10 bg-white/40"
-        >
-          <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
-            <h2
-              id="problem-heading"
-              className="font-display text-3xl font-bold tracking-tight"
-            >
-              Paper sheets and dead networks
-            </h2>
-            <p className="mt-3 max-w-2xl leading-7 text-ink/65">
-              Most attendance in Nigerian universities still runs on a sheet at
-              the door. It is slow, easy to fake, and the data has to be
-              re-entered by hand. Online attendance tools assume a connection
-              that a packed lecture hall often does not have.
-            </p>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-3">
-              {problems.map((problem) => (
+        <section className="border-b border-ink/15 bg-paper">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-coralDeep">
+                The current process
+              </p>
+              <h2 className="mt-4 max-w-md text-pretty font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                Attendance creates more work after the lecture.
+              </h2>
+              <p className="mt-4 max-w-md leading-7 text-ink/70">
+                Paper is familiar, but it is slow to collect, difficult to
+                verify, and disconnected from the records departments need.
+              </p>
+            </div>
+
+            <ol className="border-t-2 border-ink">
+              {constraints.map((constraint, index) => (
                 <li
-                  key={problem.title}
-                  className="rounded-3xl border border-ink/10 bg-white/60 p-6"
+                  key={constraint.title}
+                  className="grid gap-2 border-b border-ink/20 py-5 sm:grid-cols-[3rem_0.8fr_1.2fr] sm:gap-5"
                 >
-                  <h3 className="font-semibold">{problem.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-ink/60">
-                    {problem.body}
+                  <span className="font-mono text-xs font-bold tabular-nums text-coralDeep">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="font-semibold">{constraint.title}</h3>
+                  <p className="text-sm leading-6 text-ink/70">
+                    {constraint.body}
                   </p>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </section>
 
-        <section
-          id="how-it-works"
-          aria-labelledby="how-heading"
-          className="bg-ink text-chalk"
-        >
-          <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h2
-                  id="how-heading"
-                  className="font-display text-3xl font-bold tracking-tight"
-                >
-                  How it works
-                </h2>
-                <p className="mt-3 max-w-2xl text-chalk/65">
-                  Three steps, no network required at the door.
-                </p>
-              </div>
-              <span className="w-fit rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-chalk/50">
-                Offline first
-              </span>
-            </div>
-            <ol className="mt-10 grid gap-5 sm:grid-cols-3">
-              {steps.map((step, index) => (
+        <section id="how-it-works" className="bg-ink text-chalk">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-coralDeep">
+              One attendance path
+            </p>
+            <h2 className="mt-4 max-w-2xl text-pretty font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              The phone records first. The server verifies later.
+            </h2>
+
+            <ol className="mt-10 border-y border-chalk/20 lg:grid lg:grid-cols-3 lg:divide-x lg:divide-chalk/20">
+              {workflow.map((step, index) => (
                 <li
                   key={step.title}
-                  className="rounded-3xl border border-white/10 bg-white/5 p-6"
+                  className="border-b border-chalk/20 py-7 last:border-b-0 lg:border-b-0 lg:px-7 lg:first:pl-0 lg:last:pr-0"
                 >
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-coral text-sm font-bold text-ink">
-                    {index + 1}
+                  <span className="font-mono text-xs font-bold tabular-nums text-coralDeep">
+                    0{index + 1}
                   </span>
-                  <h3 className="mt-4 font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-chalk/65">
+                  <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-chalk/70">
                     {step.body}
                   </p>
                 </li>
@@ -273,24 +256,30 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="features" aria-labelledby="features-heading">
-          <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
-            <h2
-              id="features-heading"
-              className="font-display text-3xl font-bold tracking-tight"
-            >
-              What it is built for
-            </h2>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {features.map((feature) => (
+        <section id="features" className="border-b border-ink/15">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-coralDeep">
+                Product principles
+              </p>
+              <h2 className="mt-4 max-w-md text-pretty font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                Designed around what can be verified.
+              </h2>
+              <p className="mt-4 max-w-md leading-7 text-ink/70">
+                The interface stays light because the important work happens in
+                the attendance record, not in decorative dashboards.
+              </p>
+            </div>
+
+            <ul className="border-t-2 border-ink">
+              {principles.map((principle) => (
                 <li
-                  key={feature.title}
-                  className="group rounded-3xl border border-ink/10 bg-white/60 p-6 transition hover:-translate-y-1 hover:border-coral/30 hover:bg-white hover:shadow-soft"
+                  key={principle.title}
+                  className="grid gap-2 border-b border-ink/20 py-5 sm:grid-cols-[0.8fr_1.2fr] sm:gap-6"
                 >
-                  <span className="mb-4 block h-1.5 w-8 rounded-full bg-coral transition group-hover:w-12" />
-                  <h3 className="font-semibold">{feature.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-ink/60">
-                    {feature.body}
+                  <h3 className="font-semibold">{principle.title}</h3>
+                  <p className="text-sm leading-6 text-ink/70">
+                    {principle.body}
                   </p>
                 </li>
               ))}
@@ -298,29 +287,26 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section
-          aria-labelledby="status-heading"
-          className="border-t border-ink/10 bg-lavender/10"
-        >
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-16 sm:flex-row sm:items-center sm:justify-between">
+        <section className="bg-coral">
+          <div className="mx-auto grid max-w-6xl gap-7 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <h2
-                id="status-heading"
-                className="font-display text-3xl font-bold tracking-tight"
-              >
-                Early build
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink/70">
+                Build status
+              </p>
+              <h2 className="mt-3 text-pretty font-display text-3xl font-bold tracking-tight">
+                The foundations are live. The classroom screens come next.
               </h2>
-              <p className="mt-3 max-w-2xl leading-7 text-ink/65">
-                ChalkIn is in active development. The offline attendance flow,
-                lecturer dashboard, and reports are being built in the open. The
-                repository and roadmap are public.
+              <p className="mt-3 max-w-3xl leading-7 text-ink/75">
+                Authentication, database rules, offline queueing, sync APIs, and
+                the PWA shell are in place. Course setup and the attendance flow
+                are the next pilot milestone.
               </p>
             </div>
             <a
               href={GITHUB_URL}
-              className="w-fit rounded-full bg-ink px-5 py-3 font-semibold text-chalk transition hover:bg-ink/90"
               target="_blank"
               rel="noreferrer"
+              className="inline-flex min-h-12 w-fit items-center rounded-lg bg-ink px-5 font-semibold text-chalk transition-colors hover:bg-ink/90"
             >
               View the repository
             </a>
@@ -328,20 +314,31 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-ink/10 bg-chalk/60">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-ink/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            &copy; {new Date().getFullYear()} ChalkIn. Offline attendance for
-            Nigerian universities.
-          </p>
-          <nav aria-label="Footer" className="flex flex-wrap gap-4">
-            <Link href="/login" className="transition hover:text-ink">
+      <footer className="border-t border-ink/20 bg-chalk">
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div>
+            <p className="font-semibold text-ink">ChalkIn</p>
+            <p className="mt-1 text-ink/65">
+              Offline attendance for Nigerian universities.
+            </p>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-1">
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center px-3 font-semibold text-ink/70 transition-colors hover:text-ink"
+            >
               Log in
             </Link>
-            <Link href="/signup/student" className="transition hover:text-ink">
+            <Link
+              href="/signup/student"
+              className="inline-flex min-h-11 items-center px-3 font-semibold text-ink/70 transition-colors hover:text-ink"
+            >
               Student sign up
             </Link>
-            <Link href="/signup/lecturer" className="transition hover:text-ink">
+            <Link
+              href="/signup/lecturer"
+              className="inline-flex min-h-11 items-center px-3 font-semibold text-ink/70 transition-colors hover:text-ink"
+            >
               Lecturer sign up
             </Link>
           </nav>

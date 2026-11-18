@@ -9,9 +9,10 @@ returns. It is built for large classes and patchy data.
 ## Status
 
 Early build. The landing page, offline core, sync route, initial database
-migration, auth screens, and PWA shell exist. The migration is applied to a live
-Supabase project and the signup trigger, role defaults, login, and RLS were
-verified against it. Dashboards and roster upload are next.
+migration, auth screens, PWA shell, lecturer course setup, roster upload, and
+attendance reports exist. The migration is applied to a live Supabase project
+and the signup trigger, role defaults, login, course RPCs, and RLS were verified
+against it. Student check-in and session capture are next.
 
 ## Stack
 
@@ -100,6 +101,14 @@ they can log in. Set the project's Site URL to your app origin so confirmation
 links resolve. The app works without Supabase env vars for the public landing
 page, but auth pages show a setup notice until the variables are set.
 
+## Course setup
+
+Lecturers create courses at `/courses`. Upload the class list as CSV with
+`matric_no,full_name` columns; a header row is optional. Matric numbers are
+uppercased and deduplicated, and re-uploading updates names without creating
+duplicates. Each course page shows the roster, synced sessions, and verified
+attendance totals.
+
 ## Database setup
 
 The initial migration is `supabase/migrations/20261112192000_init.sql` and is
@@ -144,8 +153,9 @@ and `pnpm lint` before pushing.
 2. Offline core and `/api/sync` (done)
 3. Supabase auth screens and role routing (done, verified against a live project)
 4. PWA service worker and install prompt (done)
-5. Lecturer dashboard, roster upload, and reports
-6. Vitest coverage for signing and sync logic
+5. Lecturer dashboard, course setup, roster upload, and reports (done)
+6. Student check-in and lecturer session capture
+7. Vitest coverage for signing, CSV parsing, and sync logic
 
 ## Documentation
 

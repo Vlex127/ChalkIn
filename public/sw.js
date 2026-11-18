@@ -1,8 +1,9 @@
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `chalkin-static-${VERSION}`;
 const PAGE_CACHE = `chalkin-pages-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const MAX_PAGE_ENTRIES = 20;
+const NAVIGATION_TIMEOUT_MS = 3500;
 
 const PRECACHE = [
   "/",
@@ -69,20 +70,34 @@ self.addEventListener("fetch", (event) => {
 
 async function networkFirst(request) {
   const cache = await caches.open(PAGE_CACHE);
+  const cached = await cache.match(request);
+
   try {
-    const response = await fetch(request);
-    if (response.ok) {
+    const response = cached
+      ? await fetchWithTimeout(request)
+      : await fetch(request);
+    if (response.ok && !response.redirected) {
       await cache.put(request, response.clone());
       await trimCache(cache, MAX_PAGE_ENTRIES);
     }
     return response;
   } catch {
-    const cached = await cache.match(request);
     if (cached) return cached;
 
     const staticCache = await caches.open(STATIC_CACHE);
     const offline = await staticCache.match(OFFLINE_URL);
     return offline || Response.error();
+  }
+}
+
+async function fetchWithTimeout(request) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), NAVIGATION_TIMEOUT_MS);
+
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
   }
 }
 

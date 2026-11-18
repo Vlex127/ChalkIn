@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_NG",
     url: SITE_URL,
     siteName: SITE_NAME,
     title: SITE_NAME,
@@ -97,8 +97,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-chalk font-sans text-ink antialiased">
+    <html lang="en-NG">
+      <body className="min-h-dvh bg-chalk font-sans text-ink antialiased">
+        <a
+          href="#main-content"
+          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-chalk transition-transform focus-visible:translate-y-0"
+        >
+          Skip to content
+        </a>
         {/* Organization/WebSite structured data — adjust to your real entity */}
         <JsonLd
           data={{

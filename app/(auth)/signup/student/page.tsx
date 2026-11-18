@@ -16,11 +16,14 @@ export const metadata: Metadata = {
 export default function StudentSignupPage() {
   return (
     <>
-      <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
-        Student sign up
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/65">
+        Student account
+      </p>
+      <h1 className="mt-3 text-pretty font-display text-3xl font-bold tracking-tight text-ink">
+        Create your student account
       </h1>
-      <p className="mt-2 text-sm leading-6 text-ink/65">
-        Create an account with your school email and matric number.
+      <p className="mt-3 text-sm leading-6 text-ink/70">
+        Use the email and matric number your institution can recognise.
       </p>
       <StudentSignupForm />
     </>

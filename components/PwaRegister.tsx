@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -10,8 +11,11 @@ type InstallPromptEvent = Event & {
 type IosNavigator = Navigator & { standalone?: boolean };
 
 const DISMISS_KEY = "chalkin-install-dismissed";
+const APP_ROUTE = /^\/(dashboard|home|courses|pending)(?:\/|$)/;
 
 export function PwaRegister() {
+  const pathname = usePathname();
+  const isAppRoute = APP_ROUTE.test(pathname);
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(
     null,
   );
@@ -37,21 +41,25 @@ export function PwaRegister() {
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
 
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+    };
+  }, []);
+
+  useEffect(() => {
+    setShowIosHint(false);
+    if (!isAppRoute || dismissed) return;
+
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as IosNavigator).standalone === true;
 
-    let timer: number | undefined;
-    if (isIos && !isStandalone && !stored) {
-      timer = window.setTimeout(() => setShowIosHint(true), 3000);
-    }
+    if (!isIos || isStandalone) return;
 
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      if (timer) window.clearTimeout(timer);
-    };
-  }, []);
+    const timer = window.setTimeout(() => setShowIosHint(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [dismissed, isAppRoute]);
 
   const dismiss = () => {
     window.localStorage.setItem(DISMISS_KEY, "1");
@@ -72,32 +80,36 @@ export function PwaRegister() {
     }
   };
 
-  if (dismissed) return null;
+  if (dismissed || !isAppRoute) return null;
   if (!promptEvent && !showIosHint) return null;
 
   return (
     <aside
-      aria-label="Install ChalkIn"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-2xl border border-ink/10 bg-white/95 p-4 shadow-soft backdrop-blur"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="install-title"
+      className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-xl border border-ink/20 bg-paper p-4 shadow-soft"
     >
       <div className="flex items-start gap-3">
         <div
           aria-hidden="true"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-lg font-semibold text-chalk"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-coral text-lg font-black text-ink"
         >
           C
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-ink">Install ChalkIn</p>
+          <p id="install-title" className="font-semibold text-ink">
+            Install ChalkIn
+          </p>
           {promptEvent ? (
-            <p className="mt-1 text-sm leading-6 text-ink/60">
+            <p className="mt-1 text-sm leading-6 text-ink/70">
               Add the app to your home screen so check-ins open fast, even
               offline.
             </p>
           ) : (
-            <p className="mt-1 text-sm leading-6 text-ink/60">
-              Tap Share, then Add to Home Screen. This keeps unsent check-ins
-              safe.
+            <p className="mt-1 text-sm leading-6 text-ink/70">
+              Tap Share, then Add to Home Screen for quicker access to the
+              offline shell.
             </p>
           )}
           <div className="mt-3 flex gap-2">
@@ -105,7 +117,7 @@ export function PwaRegister() {
               <button
                 type="button"
                 onClick={install}
-                className="rounded-xl bg-ink px-3 py-1.5 text-sm font-semibold text-chalk hover:bg-ink/90"
+                className="min-h-11 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-chalk transition-colors hover:bg-ink/90"
               >
                 Install
               </button>
@@ -113,7 +125,7 @@ export function PwaRegister() {
             <button
               type="button"
               onClick={dismiss}
-              className="rounded-xl border border-ink/15 px-3 py-1.5 text-sm font-semibold text-ink/70 hover:border-ink/30 hover:text-ink"
+              className="min-h-11 rounded-lg border border-ink/40 px-4 py-2 text-sm font-semibold text-ink/75 transition-colors hover:border-ink/60 hover:text-ink"
             >
               Not now
             </button>

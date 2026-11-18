@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { signOut } from "@/lib/auth/actions";
 
 export function SignOutButton() {
   const submitted = useRef(false);
+  const [pending, setPending] = useState(false);
 
   return (
     <form
@@ -14,6 +15,7 @@ export function SignOutButton() {
 
         event.preventDefault();
         submitted.current = true;
+        setPending(true);
         const form = event.currentTarget;
 
         try {
@@ -32,9 +34,10 @@ export function SignOutButton() {
     >
       <button
         type="submit"
-        className="rounded-full border border-ink/15 bg-white/60 px-4 py-2 text-sm font-semibold text-ink/70 transition hover:border-ink/30 hover:bg-white hover:text-ink"
+        disabled={pending}
+        className="min-h-11 whitespace-nowrap rounded-lg border border-ink/40 bg-paper px-4 py-2 text-sm font-semibold text-ink/75 transition-colors hover:border-ink/60 hover:text-ink disabled:cursor-wait disabled:opacity-60"
       >
-        Sign out
+        <span aria-live="polite">{pending ? "Signing out…" : "Sign out"}</span>
       </button>
     </form>
   );

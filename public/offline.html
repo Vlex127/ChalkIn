@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-NG">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,94 +8,112 @@
     <style>
       :root {
         color-scheme: light;
+        --chalk: #f8f6f2;
+        --paper: #fffefb;
+        --ink: #25232b;
+        --coral: #ff725e;
       }
       * {
         box-sizing: border-box;
       }
       body {
-        margin: 0;
         min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
         display: grid;
         place-items: center;
-        padding: 24px;
-        background: #f8f6f2;
-        color: #25232b;
-        font-family:
-          ui-sans-serif,
-          system-ui,
-          -apple-system,
-          "Segoe UI",
-          sans-serif;
+        padding: max(24px, env(safe-area-inset-top))
+          max(20px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom))
+          max(20px, env(safe-area-inset-left));
+        background-color: var(--chalk);
+        background-image: linear-gradient(
+          to bottom,
+          rgb(37 35 43 / 4%) 1px,
+          transparent 1px
+        );
+        background-size: 100% 32px;
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       main {
-        width: 100%;
-        max-width: 420px;
-        border: 1px solid #e8e3de;
-        border-top: 4px solid #ff725e;
-        border-radius: 20px;
-        background: #ffffff;
-        padding: 32px;
-        box-shadow: 0 12px 40px rgb(37 35 43 / 0.08);
+        width: min(100%, 460px);
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        padding: 28px;
+        box-shadow: 7px 7px 0 var(--coral);
       }
-      .mark {
-        display: grid;
-        place-items: center;
-        width: 56px;
-        height: 56px;
-        border-radius: 16px;
-        background: #25232b;
-        color: #f8f6f2;
-        font-size: 28px;
+      .wordmark {
+        display: inline-block;
+        border-bottom: 4px solid var(--coral);
+        font-size: 30px;
+        font-weight: 900;
+        letter-spacing: -0.06em;
+        line-height: 1.1;
+      }
+      .wordmark span {
+        color: var(--coral);
+      }
+      .eyebrow {
+        margin: 32px 0 0;
+        color: rgb(37 35 43 / 70%);
+        font-size: 12px;
         font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
       }
       h1 {
-        margin: 20px 0 8px;
-        font-size: 24px;
-        letter-spacing: -0.02em;
+        margin: 10px 0 0;
+        font-size: clamp(28px, 8vw, 38px);
+        line-height: 1.05;
+        letter-spacing: -0.035em;
       }
       p {
-        margin: 0 0 12px;
-        color: #5f5a63;
-        line-height: 1.6;
+        margin: 16px 0 0;
+        color: rgb(37 35 43 / 75%);
+        line-height: 1.65;
       }
       button {
+        min-height: 48px;
         width: 100%;
-        margin-top: 12px;
+        margin-top: 24px;
         border: 0;
-        border-radius: 12px;
-        background: #25232b;
-        color: #f8f6f2;
+        border-radius: 8px;
+        background: var(--ink);
+        color: var(--chalk);
         padding: 12px 16px;
         font: inherit;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
+        touch-action: manipulation;
       }
       button:hover {
         background: #3a3640;
       }
-      a {
-        color: #25232b;
+      button:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 3px;
       }
       .hint {
-        margin-top: 16px;
+        border-top: 1px solid rgb(37 35 43 / 18%);
+        margin-top: 24px;
+        padding-top: 16px;
         font-size: 13px;
-        color: #7a747f;
       }
     </style>
   </head>
   <body>
     <main>
-      <div class="mark" aria-hidden="true">C</div>
-      <h1>You are offline</h1>
+      <div class="wordmark"><span>C</span>halkIn</div>
+      <p class="eyebrow">Connection status</p>
+      <h1>No network right now.</h1>
       <p>
-        ChalkIn cannot reach the network right now. Check-ins already saved on
-        this phone are safe and will sync when you reconnect.
+        ChalkIn cannot reach the server. Check-ins already saved on this phone
+        remain on the device and can sync after the connection returns.
       </p>
-      <p>Reconnect to load the latest classes and attendance.</p>
       <button type="button" onclick="location.reload()">Try again</button>
       <p class="hint">
-        If you opened this from a home screen shortcut, close and reopen the app
-        after your connection returns.
+        Reconnect before loading the latest classes or attendance records.
       </p>
     </main>
   </body>

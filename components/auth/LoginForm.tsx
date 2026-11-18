@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { login, type AuthState } from "@/lib/auth/actions";
+import { AuthSubmitButton } from "./AuthSubmitButton";
 import { FormError } from "./FormError";
 import { FormField } from "./FormField";
 
@@ -14,17 +15,30 @@ export function LoginForm({ notice }: { notice?: string }) {
   return (
     <>
       {notice ? (
-        <p className="mt-4 rounded-xl border border-coral/25 bg-coral/10 px-3 py-2 text-sm text-ink">
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-5 border-l-4 border-coral bg-coral/10 px-3.5 py-3 text-sm leading-6 text-ink"
+        >
           {notice}
         </p>
       ) : null}
 
-      <form action={formAction} className="mt-6 space-y-4">
+      <form
+        action={formAction}
+        aria-busy={pending}
+        aria-describedby={state.error ? "auth-form-error" : undefined}
+        className="mt-7 space-y-5"
+      >
         <FormField
-          label="Email"
+          label="Email address"
           name="email"
           type="email"
+          inputMode="email"
           autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
           required
         />
         <FormField
@@ -32,36 +46,34 @@ export function LoginForm({ notice }: { notice?: string }) {
           name="password"
           type="password"
           autoComplete="current-password"
+          maxLength={72}
           required
         />
         <FormError message={state.error} />
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-xl bg-ink px-4 py-2.5 font-semibold text-chalk transition hover:bg-ink/90 disabled:opacity-60"
-        >
-          {pending ? "Logging in..." : "Log in"}
-        </button>
+        <AuthSubmitButton
+          pending={pending}
+          label="Log in"
+          pendingLabel="Logging in…"
+        />
       </form>
 
-      <p className="mt-6 text-sm text-ink/60">
-        New student?{" "}
-        <Link
-          href="/signup/student"
-          className="font-semibold text-ink underline decoration-coral decoration-2 underline-offset-2 transition hover:text-ink/70"
-        >
-          Create a student account
-        </Link>
-      </p>
-      <p className="mt-2 text-sm text-ink/60">
-        Lecturer?{" "}
-        <Link
-          href="/signup/lecturer"
-          className="font-semibold text-ink underline decoration-coral decoration-2 underline-offset-2 transition hover:text-ink/70"
-        >
-          Create a lecturer account
-        </Link>
-      </p>
+      <div className="mt-8 border-t border-ink/15 pt-5">
+        <p className="text-sm font-medium text-ink/70">Need an account?</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <Link
+            href="/signup/student"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-ink/40 px-3 text-sm font-semibold text-ink transition-colors hover:border-ink/60 hover:bg-ink/5"
+          >
+            Student sign up
+          </Link>
+          <Link
+            href="/signup/lecturer"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-ink/40 px-3 text-sm font-semibold text-ink transition-colors hover:border-ink/60 hover:bg-ink/5"
+          >
+            Lecturer sign up
+          </Link>
+        </div>
+      </div>
     </>
   );
 }

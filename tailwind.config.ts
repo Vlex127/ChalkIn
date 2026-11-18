@@ -9,33 +9,36 @@ const config: Config = {
     extend: {
       colors: {
         chalk: "#F8F6F2",
+        paper: "#FFFEFB",
         ink: "#25232B",
         coral: "#FF725E",
+        coralDeep: "#A93B30",
         lavender: "#A78BFA",
       },
       fontFamily: {
         display: [
-          "Inter",
-          "Arial Rounded MT Bold",
           "ui-rounded",
+          '"Arial Rounded MT Bold"',
           "system-ui",
           "sans-serif",
         ],
       },
       boxShadow: {
-        soft: "0 24px 60px -24px rgba(37, 35, 43, 0.28)",
+        soft: "0 20px 50px -28px rgba(37, 35, 43, 0.35)",
       },
       keyframes: {
         letterEnter: {
           "0%": {
             opacity: "0",
-            transform: "translateY(-65px) rotate(15deg) scale(.6)",
+            transform: "translateY(-0.8em) rotate(12deg) scale(.72)",
           },
           "65%": {
             opacity: "1",
-            transform: "translateY(9px) rotate(-7deg) scale(1.12)",
+            transform: "translateY(0.1em) rotate(-5deg) scale(1.08)",
           },
-          "82%": { transform: "translateY(-4px) rotate(3deg) scale(.96)" },
+          "82%": {
+            transform: "translateY(-0.04em) rotate(2deg) scale(.98)",
+          },
           "100%": {
             opacity: "1",
             transform: "translateY(0) rotate(0) scale(1)",
@@ -45,11 +48,6 @@ const config: Config = {
           "0%": { transform: "scaleX(0) rotate(-2deg)" },
           "100%": { transform: "scaleX(1) rotate(-2deg)" },
         },
-        wordmarkBounce: {
-          "0%, 100%": { transform: "translateY(0) rotate(0)" },
-          "30%": { transform: "translateY(-12px) rotate(-8deg)" },
-          "60%": { transform: "translateY(4px) rotate(7deg)" },
-        },
         loadingBar: {
           "0%": { transform: "translateX(-120%)" },
           "100%": { transform: "translateX(420%)" },
@@ -57,9 +55,8 @@ const config: Config = {
       },
       animation: {
         "letter-enter":
-          "letterEnter .85s cubic-bezier(.16, 1.3, .3, 1) forwards",
-        "underline-enter": "underlineEnter .7s ease .95s forwards",
-        "wordmark-bounce": "wordmarkBounce .5s ease",
+          "letterEnter .72s cubic-bezier(.16, 1.1, .3, 1) forwards",
+        "underline-enter": "underlineEnter .55s ease .72s forwards",
         "loading-bar": "loadingBar 1.4s ease-in-out infinite",
       },
     },

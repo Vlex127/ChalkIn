@@ -1,28 +1,38 @@
+import type { ComponentProps } from "react";
+
 type FormFieldProps = {
   label: string;
   name: string;
-  type?: string;
-  autoComplete?: string;
-  placeholder?: string;
-  required?: boolean;
-  minLength?: number;
-};
+  hint?: string;
+} & Omit<ComponentProps<"input">, "className" | "id" | "name">;
 
 export function FormField({
   label,
   name,
+  hint,
   type = "text",
   ...rest
 }: FormFieldProps) {
+  const hintId = `${name}-hint`;
+
   return (
-    <label className="block">
-      <span className="text-sm font-medium text-ink/70">{label}</span>
+    <div>
+      <label htmlFor={name} className="text-sm font-semibold text-ink/80">
+        {label}
+      </label>
       <input
+        {...rest}
+        id={name}
         name={name}
         type={type}
-        className="mt-1 w-full rounded-xl border border-ink/15 bg-white/80 px-3.5 py-2.5 text-ink outline-none transition placeholder:text-ink/30 focus:border-coral focus:ring-2 focus:ring-coral/20"
-        {...rest}
+        aria-describedby={hint ? hintId : undefined}
+        className="mt-2 min-h-12 w-full rounded-lg border border-ink/50 bg-paper px-3.5 py-2.5 text-base text-ink transition-[border-color,box-shadow,background-color] placeholder:text-ink/45 focus-visible:border-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-coral/20 disabled:cursor-not-allowed disabled:bg-ink/5"
       />
-    </label>
+      {hint ? (
+        <p id={hintId} className="mt-1.5 text-xs leading-5 text-ink/65">
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }

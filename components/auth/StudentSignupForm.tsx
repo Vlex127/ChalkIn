@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signUpStudent, type AuthState } from "@/lib/auth/actions";
+import { AuthSubmitButton } from "./AuthSubmitButton";
 import { FormError } from "./FormError";
 import { FormField } from "./FormField";
 
@@ -13,24 +14,38 @@ export function StudentSignupForm() {
 
   return (
     <>
-      <form action={formAction} className="mt-6 space-y-4">
+      <form
+        action={formAction}
+        aria-busy={pending}
+        aria-describedby={state.error ? "auth-form-error" : undefined}
+        className="mt-7 space-y-5"
+      >
         <FormField
           label="Full name"
           name="fullName"
           autoComplete="name"
+          maxLength={120}
           required
         />
         <FormField
           label="Matric number"
           name="matricNo"
           autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={40}
+          hint="Use the number shown on your class list."
           required
         />
         <FormField
-          label="Email"
+          label="Email address"
           name="email"
           type="email"
+          inputMode="email"
           autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
           required
         />
         <FormField
@@ -39,31 +54,42 @@ export function StudentSignupForm() {
           type="password"
           autoComplete="new-password"
           minLength={8}
+          maxLength={72}
+          hint="Use at least 8 characters."
           required
         />
         <FormError message={state.error} />
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-xl bg-ink px-4 py-2.5 font-semibold text-chalk transition hover:bg-ink/90 disabled:opacity-60"
-        >
-          {pending ? "Creating account..." : "Create account"}
-        </button>
+        <AuthSubmitButton
+          pending={pending}
+          label="Create student account"
+          pendingLabel="Creating account…"
+        />
       </form>
 
-      <p className="mt-4 text-sm leading-6 text-ink/55">
-        After signing up you will register this phone. Your matric number must be
-        on a class list for attendance to count.
+      <p className="mt-5 border-l-2 border-coral pl-3 text-sm leading-6 text-ink/70">
+        Your matric number must match the lecturer&apos;s class list before an
+        attendance record can be accepted.
       </p>
-      <p className="mt-4 text-sm text-ink/60">
-        Already have an account?{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-ink underline decoration-coral decoration-2 underline-offset-2 transition hover:text-ink/70"
-        >
-          Log in
-        </Link>
-      </p>
+      <div className="mt-6 space-y-1 border-t border-ink/15 pt-4 text-sm text-ink/70">
+        <p>
+          Already have an account?{" "}
+          <Link
+            href="/login"
+            className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-coral decoration-2 underline-offset-4"
+          >
+            Log in
+          </Link>
+        </p>
+        <p>
+          Signing up as a lecturer?{" "}
+          <Link
+            href="/signup/lecturer"
+            className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-coral decoration-2 underline-offset-4"
+          >
+            Use the lecturer form
+          </Link>
+        </p>
+      </div>
     </>
   );
 }

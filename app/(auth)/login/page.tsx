@@ -22,11 +22,14 @@ export default async function LoginPage({
 
   return (
     <>
-      <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
-        Log in
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/65">
+        Account access
+      </p>
+      <h1 className="mt-3 text-pretty font-display text-3xl font-bold tracking-tight text-ink">
+        Welcome back
       </h1>
-      <p className="mt-2 text-sm leading-6 text-ink/65">
-        Use the email you signed up with.
+      <p className="mt-3 text-sm leading-6 text-ink/70">
+        Log in with the email and password attached to your ChalkIn account.
       </p>
       <LoginForm
         notice={

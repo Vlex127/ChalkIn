@@ -4,38 +4,53 @@
 
 :root {
   --chalk: #f8f6f2;
+  --paper: #fffefb;
   --ink: #25232b;
   --coral: #ff725e;
   --lavender: #a78bfa;
 }
 
 html {
+  background: var(--chalk);
   scroll-behavior: smooth;
 }
 
 body {
+  min-width: 320px;
   background: var(--chalk);
   color: var(--ink);
 }
 
+::selection {
+  background: rgba(255, 114, 94, 0.3);
+  color: var(--ink);
+}
+
+:where(a, button, input, select, textarea) {
+  -webkit-tap-highlight-color: rgba(255, 114, 94, 0.2);
+}
+
+:where(a, button) {
+  touch-action: manipulation;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
 .brand-canvas {
-  background:
-    radial-gradient(
-      circle at 15% 15%,
-      rgba(255, 114, 94, 0.12),
-      transparent 32%
-    ),
-    radial-gradient(
-      circle at 85% 10%,
-      rgba(167, 139, 250, 0.12),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 80% 85%,
-      rgba(255, 114, 94, 0.08),
-      transparent 35%
-    ),
-    var(--chalk);
+  background-color: var(--chalk);
+  background-image: linear-gradient(
+    to bottom,
+    rgba(37, 35, 43, 0.04) 1px,
+    transparent 1px
+  );
+  background-size: 100% 32px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -59,7 +74,4 @@ body {
     transform: scaleX(1) rotate(-2deg) !important;
   }
 
-  .wordmark:hover .wordmark-letter {
-    animation: none !important;
-  }
 }

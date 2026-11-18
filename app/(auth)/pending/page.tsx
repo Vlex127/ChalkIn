@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignOutButton } from "@/components/SignOutButton";
 import { SupabaseSetupNotice } from "@/components/SupabaseSetupNotice";
@@ -22,7 +23,7 @@ type Profile = {
 };
 
 export default async function PendingPage() {
-  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice embedded />;
 
   const supabase = await createSupabaseServerClient();
   const {
@@ -42,18 +43,33 @@ export default async function PendingPage() {
 
   return (
     <div>
-      <p className="w-fit rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
-        Awaiting approval
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">
+        Approval pending
       </p>
-      <h1 className="mt-4 font-display text-2xl font-bold tracking-tight">
-        Your lecturer account is pending
+      <h1 className="mt-3 text-pretty font-display text-3xl font-bold tracking-tight">
+        We have your lecturer request
       </h1>
-      <p className="mt-3 text-sm leading-6 text-ink/65">
+      <p className="mt-3 break-words text-sm leading-6 text-ink/70">
         {profile.full_name ? `Thanks, ${profile.full_name}. ` : ""}
-        An admin needs to approve your account before you can create courses and
-        start sessions.
+        An admin needs to approve the account before courses and sessions become
+        available.
       </p>
-      <div className="mt-6">
+
+      <div className="mt-7 border-y border-ink/15 py-5">
+        <h2 className="text-sm font-semibold">What happens next</h2>
+        <ol className="mt-3 space-y-2 text-sm leading-6 text-ink/70">
+          <li>1. An admin checks your staff details.</li>
+          <li>2. ChalkIn opens the lecturer dashboard after approval.</li>
+        </ol>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <Link
+          href="/dashboard"
+          className="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-sm font-semibold text-chalk transition-colors hover:bg-ink/90"
+        >
+          Check approval status
+        </Link>
         <SignOutButton />
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use server";
 
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AuthError, SupabaseClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -37,6 +37,44 @@ const read = (formData: FormData, key: string) => {
 const firstError = (error: z.ZodError) =>
   error.issues[0]?.message ?? "Check the form and try again.";
 
+const normalizeEmail = (value: string) => value.trim().toLowerCase();
+
+const friendlyAuthError = (error: AuthError) => {
+  switch (error.code) {
+    case "invalid_credentials":
+      return "Email or password is incorrect.";
+    case "email_not_confirmed":
+      return "Confirm your email before logging in. Check your spam folder too.";
+    case "email_exists":
+    case "user_already_exists":
+      return "An account already uses this email. Log in instead.";
+    case "email_address_invalid":
+      return "Use a valid email address that can receive confirmation mail.";
+    case "over_email_send_rate_limit":
+      return "The confirmation email limit has been reached. Try again in about an hour.";
+    case "over_request_rate_limit":
+      return "Too many attempts. Wait a few minutes, then try again.";
+    case "signup_disabled":
+      return "New account registration is temporarily unavailable.";
+    case "weak_password":
+      return "Use a stronger password with at least 8 characters.";
+    case "captcha_failed":
+      return "The security check failed. Refresh the page and try again.";
+  }
+
+  const normalized = error.message.toLowerCase();
+  if (normalized.includes("fetch failed") || normalized.includes("network")) {
+    return "The account service could not be reached. Check your connection and try again.";
+  }
+
+  console.error("Supabase auth request failed", {
+    code: error.code,
+    status: error.status,
+    message: error.message,
+  });
+  return "The account service rejected the request. Try again or contact the project owner.";
+};
+
 async function client(): Promise<SupabaseClient | null> {
   try {
     return await createSupabaseServerClient();
@@ -52,7 +90,7 @@ export async function login(
   formData: FormData,
 ): Promise<AuthState> {
   const parsed = loginSchema.safeParse({
-    email: read(formData, "email"),
+    email: normalizeEmail(read(formData, "email")),
     password: read(formData, "password"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -61,7 +99,7 @@ export async function login(
   if (!supabase) return { error: NOT_CONFIGURED };
 
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyAuthError(error) };
 
   redirect("/dashboard");
 }
@@ -73,7 +111,7 @@ export async function signUpStudent(
   const parsed = studentSignupSchema.safeParse({
     fullName: read(formData, "fullName"),
     matricNo: read(formData, "matricNo"),
-    email: read(formData, "email"),
+    email: normalizeEmail(read(formData, "email")),
     password: read(formData, "password"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -92,7 +130,7 @@ export async function signUpStudent(
       },
     },
   });
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyAuthError(error) };
 
   redirect(data.session ? "/dashboard" : "/login?check=email");
 }
@@ -104,7 +142,7 @@ export async function signUpLecturer(
   const parsed = lecturerSignupSchema.safeParse({
     fullName: read(formData, "fullName"),
     staffNo: read(formData, "staffNo"),
-    email: read(formData, "email"),
+    email: normalizeEmail(read(formData, "email")),
     password: read(formData, "password"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -123,7 +161,7 @@ export async function signUpLecturer(
       },
     },
   });
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyAuthError(error) };
 
   redirect(data.session ? "/pending" : "/login?check=email");
 }

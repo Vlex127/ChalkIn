@@ -40,31 +40,66 @@ export default async function StudentHomePage() {
   if (profile.role !== "student") redirect("/dashboard");
 
   return (
-    <div className="min-h-screen">
-      <AppHeader />
-      <main className="mx-auto max-w-2xl px-6 py-12">
-        <p className="flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ink/45">
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-coral" />
-          Student
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight">
-          Welcome{profile.full_name ? `, ${profile.full_name}` : ""}
-        </h1>
-        <p className="mt-2 leading-7 text-ink/65">
-          When a lecturer starts a session, enter the check-in code here. It
-          works without data and syncs when you are back online.
-        </p>
-
-        <div className="mt-8 rounded-3xl border border-dashed border-ink/20 bg-white/60 p-8 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-ink text-lg font-bold text-chalk">
-            C
-          </span>
-          <h2 className="mt-4 font-semibold">No active session</h2>
-          <p className="mt-2 text-sm leading-6 text-ink/60">
-            Check-in will appear here once a lecturer opens a session for your
-            course.
+    <div className="min-h-dvh bg-chalk">
+      <AppHeader
+        homeHref="/home"
+        homeLabel="ChalkIn student home"
+        section="Student"
+      />
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <header className="max-w-3xl">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink/65">
+            Student home
           </p>
-        </div>
+          <h1 className="mt-3 break-words text-pretty font-display text-4xl font-bold tracking-tight">
+            Welcome{profile.full_name ? `, ${profile.full_name}` : ""}
+          </h1>
+          <p className="mt-4 max-w-2xl leading-7 text-ink/70">
+            This is where you will enter a class code, keep the local receipt,
+            and see when the record reaches the server.
+          </p>
+        </header>
+
+        <section className="mt-10 border-2 border-ink bg-paper">
+          <div className="border-b border-ink/20 px-5 py-4 sm:px-7">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink/65">
+              Current status
+            </p>
+          </div>
+          <div className="grid gap-8 px-5 py-7 sm:px-7 lg:grid-cols-[1fr_0.9fr] lg:gap-12">
+            <div>
+              <span className="inline-flex items-center gap-2 text-sm font-semibold">
+                <span aria-hidden="true" className="h-2.5 w-2.5 bg-coral" />
+                No check-in open
+              </span>
+              <h2 className="mt-4 text-pretty font-display text-2xl font-bold">
+                The student check-in screen is the next pilot milestone.
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-ink/70">
+                Account access is live. Course selection, code entry, and sync
+                receipts are still being connected to the offline queue.
+              </p>
+            </div>
+
+            <ol className="border-t border-ink/20 lg:border-l lg:border-t-0 lg:pl-8">
+              {[
+                "Choose the course",
+                "Enter the 6-digit code",
+                "Keep the receipt until sync",
+              ].map((step, index) => (
+                <li
+                  key={step}
+                  className="grid grid-cols-[2rem_1fr] gap-3 border-b border-ink/15 py-3 last:border-b-0"
+                >
+                  <span className="font-mono text-xs font-bold tabular-nums text-coralDeep">
+                    0{index + 1}
+                  </span>
+                  <span className="text-sm font-semibold">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
       </main>
     </div>
   );

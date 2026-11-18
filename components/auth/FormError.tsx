@@ -1,9 +1,16 @@
-export function FormError({ message }: { message: string | null }) {
+export function FormError({
+  message,
+  id = "auth-form-error",
+}: {
+  message: string | null;
+  id?: string;
+}) {
   if (!message) return null;
   return (
     <p
+      id={id}
       role="alert"
-      className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+      className="rounded-lg border border-red-300 bg-red-50 px-3.5 py-3 text-sm leading-6 text-red-800"
     >
       {message}
     </p>
