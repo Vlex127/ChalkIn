@@ -38,6 +38,9 @@
   .toc a.pgnum::after { content: target-counter(attr(href), page); }
   .small { font-size: 10.5pt; }
   .sig { margin-top: 40pt; }
+  .fig { text-align: center; margin: 12pt 0 4pt; page-break-inside: avoid; }
+  .fig img { max-width: 88mm; width: 100%; border: 0.75pt solid #999; }
+  .figcap { font-size: 10pt; margin: 4pt 0 14pt; }
   ol.refs li, ul.refs li { margin-bottom: 6pt; text-align: left; }
   code, pre { font-family: "Courier New", monospace; font-size: 9.5pt; }
   pre { background: #f4f2ee; border: 0.75pt solid #ccc; padding: 8pt; white-space: pre-wrap; }
@@ -53,10 +56,9 @@
   <div class="sub">A PROJECT SUBMITTED TO THE DEPARTMENT OF COMPUTER SCIENCE<br>FACULTY OF COMPUTING SCIENCE, LAGOS STATE UNIVERSITY, OJO</div>
   <div class="rule"></div>
   <div class="meta">
-    <b>SECTION B &mdash; GROUP ___</b><br>
-    ______________________________ &nbsp;&nbsp; ______________<br>
-    ______________________________ &nbsp;&nbsp; ______________<br>
-    ______________________________ &nbsp;&nbsp; ______________
+    <b>SECTION B</b><br>
+    NAME: ______________________________ &nbsp;&nbsp; LEVEL: ________<br>
+    MATRIC NUMBER: ______________________ &nbsp;&nbsp; PROGRAMME: ________
   </div>
   <div class="meta" style="margin-top:30pt">
     PROJECT SUPERVISOR: ____________________<br>
@@ -69,7 +71,7 @@
 <!-- ========================= DECLARATION ========================= -->
 <div class="section" style="page: frontmatter">
   <h1>Declaration</h1>
-  <p>We hereby declare that this project titled <i>&ldquo;ChalkIn: An Offline-First, Cryptographically-Signed Attendance System for Nigerian Universities&rdquo;</i> is our original work, carried out in partial fulfilment of the requirements for the award of a degree in Computer Science, Department of Computer Science, Faculty of Computing Science, Lagos State University, Ojo. All sources used have been duly acknowledged in the reference list, and the system described herein was designed, implemented and tested by the group.</p>
+  <p>I hereby declare that this project titled <i>&ldquo;ChalkIn: An Offline-First, Cryptographically-Signed Attendance System for Nigerian Universities&rdquo;</i> is my own original work, carried out in partial fulfilment of the requirements for the award of a degree in Computer Science, Department of Computer Science, Faculty of Computing Science, Lagos State University, Ojo. All sources used have been duly acknowledged in the reference list, and the system described herein was designed, implemented and tested by me.</p>
   <div class="sig">
     <table style="width:100%; border:none">
       <tr>
@@ -78,12 +80,7 @@
       </tr>
       <tr><td style="border:none" colspan="2">&nbsp;</td></tr>
       <tr>
-        <td style="border:none">______________________________<br>Signature</td>
-        <td style="border:none">______________________________<br>Date</td>
-      </tr>
-      <tr><td style="border:none" colspan="2">&nbsp;</td></tr>
-      <tr>
-        <td style="border:none">______________________________<br>Signature</td>
+        <td style="border:none">______________________________<br>Project Supervisor</td>
         <td style="border:none">______________________________<br>Date</td>
       </tr>
     </table>
@@ -93,11 +90,9 @@
 <!-- ========================= CERTIFICATION ========================= -->
 <div class="section" style="page: frontmatter">
   <h1>Certification</h1>
-  <p>This is to certify that this project was carried out by the group listed below in the Department of Computer Science, Faculty of Computing Science, Lagos State University, Ojo, under the supervision of ____________________.</p>
+  <p>This is to certify that this project was carried out by the student named below in the Department of Computer Science, Faculty of Computing Science, Lagos State University, Ojo, under the supervision of ____________________.</p>
   <table>
-    <tr><th>Group Member</th><th>Matric Number</th></tr>
-    <tr><td>______________________________</td><td>__________________</td></tr>
-    <tr><td>______________________________</td><td>__________________</td></tr>
+    <tr><th>Student Name</th><th>Matric Number</th></tr>
     <tr><td>______________________________</td><td>__________________</td></tr>
   </table>
   <p>Project Supervisor: ____________________</p>
@@ -417,6 +412,23 @@
   <li><b>Service worker:</b> versioned caches (static precache, runtime page cache capped at 20 entries, offline fallback page); navigations are network-first with a 3.5 s timeout.</li>
   <li><b>Rate limiting:</b> implemented in Postgres (<code>sync_rate_hits</code> fixed-window table + <code>consume_sync_quota</code>) so it is consistent across serverless instances — an in-memory limiter would be per-instance and ineffective.</li>
 </ul>
+
+<h3>4.8.1 User interface</h3>
+<p>The figures below are live screenshots captured from the running application during development and verification. They show the public landing page, the student check-in keypad and device registration, and the lecturer dashboard, course list and live session screen displaying a real six-digit code.</p>
+
+<div class="fig"><img src="report-assets/01-landing.png" alt="ChalkIn landing page"><div class="figcap">Figure 4.1: ChalkIn landing page.</div></div>
+
+<div class="fig"><img src="report-assets/05-checkin-keypad.png" alt="Student home with check-in keypad"><div class="figcap">Figure 4.2: Student home with the offline check-in keypad and sync control.</div></div>
+
+<div class="fig"><img src="report-assets/04-bind-done.png" alt="Device registration complete"><div class="figcap">Figure 4.3: One-time device registration — the phone's public key is bound to the account.</div></div>
+
+<div class="fig"><img src="report-assets/07-lecturer-dashboard.png" alt="Lecturer dashboard"><div class="figcap">Figure 4.4: Lecturer dashboard.</div></div>
+
+<div class="fig"><img src="report-assets/08-courses.png" alt="Lecturer courses list"><div class="figcap">Figure 4.5: Lecturer course list with roster upload and session controls.</div></div>
+
+<div class="fig"><img src="report-assets/09-course-detail.png" alt="Course detail with attendance"><div class="figcap">Figure 4.6: Course detail page showing roster, sessions and CSV export.</div></div>
+
+<div class="fig"><img src="report-assets/11-session-live.png" alt="Live session with code on board"><div class="figcap">Figure 4.7: Live session screen — the six-digit code is displayed for students to enter on their phones.</div></div>
 
 <h2 id="s49">4.9 System Verification</h2>
 <p>A scripted live test (<code>scripts/live-test.mjs</code>) exercised the full pipeline against the production Supabase project and a production Next.js build. The test created real accounts, generated genuine ECDSA keys, bound devices, synced a signed session, and submitted three check-ins through the real <code>/api/sync</code> endpoint.</p>
