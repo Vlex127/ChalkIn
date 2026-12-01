@@ -2,11 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --chalk: #f8f6f2;
+  --paper: #fffefb;
+  --ink: #25232b;
+  --coral: #ff725e;
+  --lavender: #a78bfa;
+}
+
 html {
+  background: var(--chalk);
   scroll-behavior: smooth;
 }
 
 body {
-  background: #ffffff;
-  color: #0a0a0a;
+  min-width: 320px;
+  background: var(--chalk);
+  color: var(--ink);
+}
+
+::selection {
+  background: rgba(255, 114, 94, 0.3);
+  color: var(--ink);
+}
+
+:where(a, button, input, select, textarea) {
+  -webkit-tap-highlight-color: rgba(255, 114, 94, 0.2);
+}
+
+:where(a, button) {
+  touch-action: manipulation;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+.brand-canvas {
+  background-color: var(--chalk);
+  background-image: linear-gradient(
+    to bottom,
+    rgba(37, 35, 43, 0.04) 1px,
+    transparent 1px
+  );
+  background-size: 100% 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .wordmark-letter-wrap {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .wordmark-underline {
+    animation: none !important;
+    transform: scaleX(1) rotate(-2deg) !important;
+  }
+
 }
