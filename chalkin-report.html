@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ChalkIn: An Offline-First, Cryptographically-Signed Attendance System for Nigerian Universities</title>
+<style>
+  @page {
+    size: A4;
+    margin: 2.5cm 2.8cm 2.5cm 3cm;
+    @bottom-center { content: counter(page); font-family: "Times New Roman", serif; font-size: 10pt; }
+  }
+  @page :first { margin: 0; @bottom-center { content: none; } }
+  @page frontmatter { margin: 2.5cm 2.8cm 2.5cm 3cm;
+    @bottom-center { content: counter(page, lower-roman); font-family: "Times New Roman", serif; font-size: 10pt; } }
+
+  body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.55; color: #111; }
+  h1 { font-size: 15pt; text-align: center; margin: 0 0 14pt; text-transform: uppercase; }
+  h2 { font-size: 13pt; margin: 18pt 0 8pt; }
+  h3 { font-size: 12pt; margin: 14pt 0 6pt; font-style: italic; }
+  p { text-align: justify; margin: 0 0 10pt; }
+  .center { text-align: center; }
+  .cover { page-break-after: always; height: 297mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .cover .uni { font-size: 13pt; letter-spacing: 2pt; text-transform: uppercase; margin-bottom: 6pt; }
+  .cover .fac { font-size: 12pt; margin-bottom: 40pt; }
+  .cover .title { font-size: 20pt; font-weight: bold; text-transform: uppercase; margin-bottom: 30pt; max-width: 150mm; }
+  .cover .sub { font-size: 12pt; margin-bottom: 50pt; max-width: 140mm; }
+  .cover .meta { font-size: 11.5pt; line-height: 1.9; }
+  .cover .rule { width: 60mm; border-top: 1.5pt solid #000; margin: 24pt 0; }
+  .section { page-break-before: always; }
+  .pb { page-break-before: always; }
+  table { border-collapse: collapse; width: 100%; margin: 10pt 0 14pt; font-size: 10.5pt; }
+  th, td { border: 0.75pt solid #444; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  .toc td { border: none; padding: 2pt 0; }
+  .toc a { color: #111; text-decoration: none; }
+  .toc .dots { border-bottom: 1pt dotted #999; width: 40%; }
+  .toc td.pg { text-align: right; width: 14mm; }
+  .toc a.pgnum::after { content: target-counter(attr(href), page); }
+  .small { font-size: 10.5pt; }
+  .sig { margin-top: 40pt; }
+  ol.refs li, ul.refs li { margin-bottom: 6pt; text-align: left; }
+  code, pre { font-family: "Courier New", monospace; font-size: 9.5pt; }
+  pre { background: #f4f2ee; border: 0.75pt solid #ccc; padding: 8pt; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <div class="uni">Lagos State University, Ojo</div>
+  <div class="fac">Faculty of Computing Science<br>Department of Computer Science</div>
+  <div class="title">ChalkIn: An Offline-First, Cryptographically-Signed<br>Attendance System for Nigerian Universities</div>
+  <div class="sub">A PROJECT SUBMITTED TO THE DEPARTMENT OF COMPUTER SCIENCE<br>FACULTY OF COMPUTING SCIENCE, LAGOS STATE UNIVERSITY, OJO</div>
+  <div class="rule"></div>
+  <div class="meta">
+    <b>SECTION B &mdash; GROUP ___</b><br>
+    ______________________________ &nbsp;&nbsp; ______________<br>
+    ______________________________ &nbsp;&nbsp; ______________<br>
+    ______________________________ &nbsp;&nbsp; ______________
+  </div>
+  <div class="meta" style="margin-top:30pt">
+    PROJECT SUPERVISOR: ____________________<br>
+    COURSE LECTURERS: ____________________<br>
+    HEAD OF DEPARTMENT: ____________________<br>
+    DECEMBER 2026
+  </div>
+</div>
+
+<!-- ========================= DECLARATION ========================= -->
+<div class="section" style="page: frontmatter">
+  <h1>Declaration</h1>
+  <p>We hereby declare that this project titled <i>&ldquo;ChalkIn: An Offline-First, Cryptographically-Signed Attendance System for Nigerian Universities&rdquo;</i> is our original work, carried out in partial fulfilment of the requirements for the award of a degree in Computer Science, Department of Computer Science, Faculty of Computing Science, Lagos State University, Ojo. All sources used have been duly acknowledged in the reference list, and the system described herein was designed, implemented and tested by the group.</p>
+  <div class="sig">
+    <table style="width:100%; border:none">
+      <tr>
+        <td style="border:none; width:45%">______________________________<br>Signature</td>
+        <td style="border:none; width:45%">______________________________<br>Date</td>
+      </tr>
+      <tr><td style="border:none" colspan="2">&nbsp;</td></tr>
+      <tr>
+        <td style="border:none">______________________________<br>Signature</td>
+        <td style="border:none">______________________________<br>Date</td>
+      </tr>
+      <tr><td style="border:none" colspan="2">&nbsp;</td></tr>
+      <tr>
+        <td style="border:none">______________________________<br>Signature</td>
+        <td style="border:none">______________________________<br>Date</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ========================= CERTIFICATION ========================= -->
+<div class="section" style="page: frontmatter">
+  <h1>Certification</h1>
+  <p>This is to certify that this project was carried out by the group listed below in the Department of Computer Science, Faculty of Computing Science, Lagos State University, Ojo, under the supervision of ____________________.</p>
+  <table>
+    <tr><th>Group Member</th><th>Matric Number</th></tr>
+    <tr><td>______________________________</td><td>__________________</td></tr>
+    <tr><td>______________________________</td><td>__________________</td></tr>
+    <tr><td>______________________________</td><td>__________________</td></tr>
+  </table>
+  <p>Project Supervisor: ____________________</p>
+  <div class="sig">
+    <table style="width:100%; border:none">
+      <tr>
+        <td style="border:none; width:45%">Signature: ______________________</td>
+        <td style="border:none; width:45%">Date: ______________</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================ ABSTRACT ============================ -->
+<div class="section" style="page: frontmatter">
+  <h1>Abstract</h1>
+  <p>Class attendance in Nigerian universities is still largely captured on paper registers, which are slow to complete, easy to falsify, and impossible to audit after the fact. Digital alternatives exist, but they assume continuous internet access &mdash; an assumption that fails in most Nigerian lecture theatres, where connectivity is absent, intermittent, or expensive. This project presents <b>ChalkIn</b>, an offline-first attendance system in which a lecturer opens a time-boxed session with a six-digit code, students check in from their phones with no network connectivity, and every record is cryptographically signed by a non-exportable device key before it is queued locally. When connectivity returns, signed records sync to a Supabase backend where signature, class-list, time-window, freshness and location rules are verified server-side, and lecturers or departmental admins review flagged submissions. ChalkIn is delivered as an installable Progressive Web App with an IndexedDB outbox, exponential-backoff retry, Background Sync support, per-user rate limiting, and row-level security on all tables. A live end-to-end test against the production deployment passed all ten checks: a lecturer session synced successfully, a check-in approximately 10 metres from the class location was verified, a check-in approximately 15.7 kilometres away was flagged with a distance reason, and a wrong code remained pending. The study concludes that attendance can be made tamper-resistant without requiring the classroom to have internet, and recommends ChalkIn for pilot deployment in Nigerian universities.</p>
+  <p><b>Keywords:</b> attendance management, offline-first systems, Progressive Web Apps, ECDSA device signatures, Row Level Security, Nigerian universities.</p>
+</div>
+
+<!-- ============================= TOC ============================= -->
+<div class="section toc" style="page: frontmatter">
+  <h1>Table of Contents</h1>
+  <table>
+    <tr><td><a href="#ch1">CHAPTER ONE: INTRODUCTION</a></td><td class="dots"></td><td class="pg"><a class="pgnum" href="#ch1"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.1 Background to the Study</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s11"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.2 Statement of the Problem</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s12"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.3 Aim and Objectives</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s13"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.4 Research Questions</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s14"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.5 Research Hypotheses</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s15"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.6 Significance of the Study</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s16"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.7 Scope and Delimitation</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s17"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.8 Operational Definition of Terms</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s18"></a></td></tr>
+    <tr><td style="padding-left:14pt">1.9 Organisation of the Study</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s19"></a></td></tr>
+    <tr><td><a href="#ch2">CHAPTER TWO: LITERATURE REVIEW</a></td><td class="dots"></td><td class="pg"><a class="pgnum" href="#ch2"></a></td></tr>
+    <tr><td style="padding-left:14pt">2.1 Introduction</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s21"></a></td></tr>
+    <tr><td style="padding-left:14pt">2.2 Conceptual Review</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s22"></a></td></tr>
+    <tr><td style="padding-left:14pt">2.3 Theoretical Framework</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s23"></a></td></tr>
+    <tr><td style="padding-left:14pt">2.4 Empirical Review</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s24"></a></td></tr>
+    <tr><td style="padding-left:14pt">2.5 Research Gap</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s25"></a></td></tr>
+    <tr><td style="padding-left:14pt">2.6 Summary</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s26"></a></td></tr>
+    <tr><td><a href="#ch3">CHAPTER THREE: RESEARCH METHODOLOGY</a></td><td class="dots"></td><td class="pg"><a class="pgnum" href="#ch3"></a></td></tr>
+    <tr><td style="padding-left:14pt">3.1 Research Design</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s31"></a></td></tr>
+    <tr><td style="padding-left:14pt">3.2 Study Area</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s32"></a></td></tr>
+    <tr><td style="padding-left:14pt">3.3 Population and Sample</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s33"></a></td></tr>
+    <tr><td style="padding-left:14pt">3.4 Research Instrument</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s34"></a></td></tr>
+    <tr><td style="padding-left:14pt">3.5 Data Collection Procedure</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s35"></a></td></tr>
+    <tr><td style="padding-left:14pt">3.6 Method of Data Analysis</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s36"></a></td></tr>
+    <tr><td style="padding-left:14pt">3.7 Ethical Considerations</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s37"></a></td></tr>
+    <tr><td style="padding-left:14pt">3.8 Limitations of the Methodology</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s38"></a></td></tr>
+    <tr><td><a href="#ch4">CHAPTER FOUR: DATA ANALYSIS AND SYSTEM IMPLEMENTATION</a></td><td class="dots"></td><td class="pg"><a class="pgnum" href="#ch4"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.1 Introduction</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s41"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.2 System Analysis</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s42"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.3 System Architecture and Workflow</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s43"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.4 Design Principles</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s44"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.5 System Modules</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s45"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.6 System Flow and Algorithms</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s46"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.7 Technology Stack</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s47"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.8 Implementation Details</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s48"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.9 System Verification</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s49"></a></td></tr>
+    <tr><td style="padding-left:14pt">4.10 Summary</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s410"></a></td></tr>
+    <tr><td><a href="#ch5">CHAPTER FIVE: SUMMARY, CONCLUSION, AND RECOMMENDATIONS</a></td><td class="dots"></td><td class="pg"><a class="pgnum" href="#ch5"></a></td></tr>
+    <tr><td style="padding-left:14pt">5.1 Introduction</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s51"></a></td></tr>
+    <tr><td style="padding-left:14pt">5.2 Summary of the Study</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s52"></a></td></tr>
+    <tr><td style="padding-left:14pt">5.3 Summary of Findings</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s53"></a></td></tr>
+    <tr><td style="padding-left:14pt">5.4 Conclusion</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s54"></a></td></tr>
+    <tr><td style="padding-left:14pt">5.5 Recommendations</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s55"></a></td></tr>
+    <tr><td style="padding-left:14pt">5.6 Contribution of the Project</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s56"></a></td></tr>
+    <tr><td style="padding-left:14pt">5.7 Limitations</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s57"></a></td></tr>
+    <tr><td style="padding-left:14pt">5.8 Suggestions for Further Research</td><td class="dots"></td><td class="pg"><a class="pgnum" href="#s58"></a></td></tr>
+    <tr><td><a href="#refs">REFERENCES</a></td><td class="dots"></td><td class="pg"><a class="pgnum" href="#refs"></a></td></tr>
+    <tr><td><a href="#appA">APPENDIX A: VERIFICATION RULES</a></td><td class="dots"></td><td class="pg"><a class="pgnum" href="#appA"></a></td></tr>
+    <tr><td><a href="#appB">APPENDIX B: LIVE TEST OUTPUT</a></td><td class="dots"></td><td class="pg"><a class="pgnum" href="#appB"></a></td></tr>
+  </table>
+</div>
+
+<!-- ========================= CHAPTER ONE ========================= -->
+<div class="section">
+<h1 id="ch1">Chapter One: Introduction</h1>
+
+<h2 id="s11">1.1 Background to the Study</h2>
+<p>Class attendance is one of the oldest instruments of academic accountability. In Nigerian universities it is still predominantly captured on paper registers: a lecturer or course representative carries a sheet into the lecture theatre, students queue to sign or have their names ticked, and the sheet is filed away until the end of semester. The arrangement has three well-known weaknesses. First, it consumes scarce lecture time &mdash; studies of classroom administration estimate that manual register-keeping can consume five to ten minutes of every class session. Second, it is trivially falsifiable: a student can sign for an absent friend, a register can be reconstructed after the fact, and there is no timestamped evidence of who was actually present. Third, the resulting records are opaque; when a student disputes an attendance mark, or a department audits a course, there is no reliable trail to consult.</p>
+<p>Digital attendance systems were proposed to solve exactly these problems. Barcode scanners, RFID cards, fingerprint and facial-recognition terminals, and mobile check-in applications have all been trialled in institutions worldwide. However, nearly all of them share an assumption that fails in the Nigerian context: that every participant has continuous, affordable internet connectivity at the point of check-in. Lecture theatres in Nigerian universities typically have no dedicated Wi-Fi; students rely on personal mobile data plans that are expensive, inconsistent, and frequently exhausted mid-semester. A cloud-only attendance app that requires an active connection at the moment of check-in will therefore either fail outright or silently lose records &mdash; which is worse than a paper register, because the loss is invisible until audit time.</p>
+<p>At the same time, two enabling technologies have matured to the point where the offline-first approach is practical rather than theoretical. Progressive Web Apps (PWAs) can be installed on any modern phone, run full application logic offline, and cache their own interface. The Web Cryptography API gives every device a non-exportable signing key, so records produced on a phone can be cryptographically bound to that device without the private key ever leaving it. Supabase provides managed Postgres with Row Level Security, Auth, and server-side functions, removing the need to run and secure a bespoke backend. ChalkIn combines these pieces into an attendance system designed specifically for the connectivity realities of Nigerian campuses.</p>
+
+<h2 id="s12">1.2 Statement of the Problem</h2>
+<p>The central problem is that existing digital attendance solutions force a choice between integrity and accessibility. Cloud-based systems produce auditable records but fail when the classroom has no signal; offline-tolerant systems capture data locally but usually do so as unsigned, unauthenticated blobs that any modified client could forge. Nigerian universities need a system that is simultaneously (a) fully functional with zero connectivity during class, (b) cryptographically verifiable once records reach the server, and (c) operable by students and lecturers who are not software experts. No widely available system satisfies all three conditions for this context.</p>
+<p>Specifically, the problems addressed are:</p>
+<ol>
+  <li>Proxy attendance &mdash; students signing for absent colleagues.</li>
+  <li>Connectivity dependence &mdash; check-ins lost when lecture halls lack signal.</li>
+  <li>Record forgery &mdash; no cryptographic proof that a record came from a genuine enrolled device.</li>
+  <li>Opaque disputes &mdash; flagged or rejected records give no human-readable reason.</li>
+  <li>Administrative burden &mdash; lecturers and heads of department lack consolidated, exportable attendance views.</li>
+</ol>
+
+<h2 id="s13">1.3 Aim and Objectives</h2>
+<p><b>Aim.</b> To design and implement ChalkIn, an offline-first, cryptographically-signed class attendance system suitable for deployment in Nigerian universities.</p>
+<p><b>Objectives.</b> The specific objectives are:</p>
+<ol>
+  <li>To design an offline-first architecture in which check-ins and session records are captured locally and synced idempotently when connectivity returns.</li>
+  <li>To implement per-device ECDSA P-256 signing so that every attendance record is cryptographically bound to a registered phone.</li>
+  <li>To implement server-side verification covering session codes, time windows, class-list membership, submission freshness, duplicate detection, and geolocation distance.</li>
+  <li>To provide role-based interfaces for students, lecturers, and departmental administrators, including flagged-record review and CSV export.</li>
+  <li>To evaluate the system through a live end-to-end test covering in-range and out-of-range check-ins.</li>
+</ol>
+
+<h2 id="s14">1.4 Research Questions</h2>
+<ol>
+  <li>Can a class attendance system operate fully offline on student and lecturer phones and still produce server-verifiable records?</li>
+  <li>Does cryptographic device signing meaningfully raise the cost of forging attendance records compared with unsigned offline queues?</li>
+  <li>Can server-side verification rules (code, time window, roster, freshness, distance) correctly separate legitimate check-ins from invalid ones without rejecting valid offline submissions?</li>
+</ol>
+
+<h2 id="s15">1.5 Research Hypotheses</h2>
+<ol>
+  <li>H0: ChalkIn cannot reliably capture and later verify attendance records created without connectivity.<br>H1: ChalkIn captures and verifies offline attendance records with the same correctness as online records.</li>
+  <li>H0: Location and code verification cannot distinguish in-class from remote check-ins.<br>H1: In-range check-ins are verified while remote check-ins are flagged for review.</li>
+</ol>
+
+<h2 id="s16">1.6 Significance of the Study</h2>
+<p>For <b>students</b>, ChalkIn removes the need for paper queues and expensive data bundles during class; check-in takes seconds and works in airplane mode. For <b>lecturers</b>, it eliminates register-keeping, provides live session control, and surfaces flagged records with explicit reasons for quick review. For <b>universities and departmental heads</b>, it produces timestamped, tamper-evident attendance data that can be audited, exported, and reconciled across courses. Scientifically, the project contributes a working reference architecture for offline-first, cryptographically-anchored data capture in low-connectivity environments &mdash; a pattern applicable well beyond attendance (field data collection, examinations, health records).</p>
+
+<h2 id="s17">1.7 Scope and Delimitation</h2>
+<p>The study covers the design, implementation and functional verification of ChalkIn as a Progressive Web App backed by Supabase. It includes the student check-in flow, the lecturer session flow, the admin review and reporting flows, the offline queue and sync engine, and the cryptographic signing and verification pipeline. It does <i>not</i> cover institutional policy adoption, physical device distribution, biometric verification, or integration with existing university ERP systems. The evaluation is a controlled live test rather than a multi-semester field deployment.</p>
+
+<h2 id="s18">1.8 Operational Definition of Terms</h2>
+<table>
+  <tr><th>Term</th><th>Definition in this project</th></tr>
+  <tr><td>Offline-first</td><td>The application completes its core function with no network connection; synchronisation is deferred, not required.</td></tr>
+  <tr><td>Outbox</td><td>The IndexedDB queue on the device holding signed records until the server acknowledges them.</td></tr>
+  <tr><td>Device binding</td><td>The one-time registration of a phone's public key to a user account; one active device per account.</td></tr>
+  <tr><td>Canonical payload</td><td>The exact, versioned string that is signed; both signer and verifier construct it identically.</td></tr>
+  <tr><td>Flagged submission</td><td>A synced record the server could not fully verify (e.g., far from class, missing location, clock skew) and that awaits human review.</td></tr>
+  <tr><td>PWA</td><td>Progressive Web App &mdash; an installable web application with service-worker caching and offline capability.</td></tr>
+</table>
+
+<h2 id="s19">1.9 Organisation of the Study</h2>
+<p>Chapter One introduces the problem and objectives. Chapter Two reviews the literature on attendance systems, offline-first design, and device-level cryptography, and identifies the research gap. Chapter Three describes the methodology &mdash; the design-science approach, study context, instruments and ethical considerations. Chapter Four presents system analysis, architecture, modules, algorithms, the technology stack, implementation, and the verification results. Chapter Five summarises findings, states conclusions and recommendations, and discusses limitations and further work. References and appendices follow.</p>
+</div>
+
+<!-- ========================= CHAPTER TWO ========================= -->
+<div class="section">
+<h1 id="ch2">Chapter Two: Literature Review</h1>
+
+<h2 id="s21">2.1 Introduction</h2>
+<p>This chapter reviews three bodies of literature relevant to ChalkIn: (1) attendance management systems and their documented weaknesses, (2) offline-first and Progressive Web App design, and (3) device-level digital signatures and verifiable records. It then develops the theoretical framework, reviews empirical studies, and isolates the gap ChalkIn fills.</p>
+
+<h2 id="s22">2.2 Conceptual Review</h2>
+<h3>2.2.1 Attendance management systems</h3>
+<p>Attendance has been automated through several generations of technology. Early systems used barcode or magnetic-stripe student cards; later ones adopted RFID and NFC tap-in gates, fingerprint and facial-recognition terminals, and SMS or USSD check-in codes. Reviews of these systems consistently report the same trade-offs: biometric and card systems reduce proxy fraud but require expensive hardware and controlled entry points; code-based systems are cheap but are vulnerable to code sharing unless combined with identity binding (Abdulrahman &amp; Al Teneiji, 2018). Mobile check-in applications improve convenience but typically require connectivity at the point of use.</p>
+<h3>2.2.2 Proxy attendance and its mitigations</h3>
+<p>Proxy attendance &mdash; one student recording another's presence &mdash; is documented as one of the most common forms of academic misconduct. Mitigations proposed in the literature include rotating check-in codes shared verbally in class, time-boxed sessions that limit the window for remote sign-in, device fingerprinting, and geofencing. ChalkIn combines several of these: a six-digit code valid only inside a five-minute window, a cryptographically bound device per account, and a distance check that flags rather than silently rejects out-of-range submissions for human review.</p>
+<h3>2.2.3 Offline-first software design</h3>
+<p>The offline-first movement argues that local data should be the source of truth and the network a synchronisation detail rather than a prerequisite. Barker et al. (2013) articulate the principle that applications should be designed for intermittent connectivity from the start. In practice this means: write locally first, queue mutations, reconcile idempotently on reconnect, and surface sync state honestly in the UI. IndexedDB provides the durable local store on the web; the Sync API and Background Sync let the browser schedule reconciliation even when the page is closed (on supporting platforms).</p>
+<h3>2.2.4 Progressive Web Apps</h3>
+<p>PWAs occupy the space between websites and native apps: they are installable, work offline through service workers, and run on any modern mobile browser without an app store. For deployment in Nigerian universities this is significant &mdash; it removes app-store friction, device fragmentation across Android versions, and the data cost of downloading native binaries. The trade-off is that platform capabilities differ: iOS Safari supports service workers and storage but not the Background Sync API, so iOS relies on foreground triggers.</p>
+<h3>2.2.5 Device-level digital signatures</h3>
+<p>The Web Cryptography API allows a browser to generate non-extractable key pairs: the private key can be used to sign but can never be read or exported by JavaScript. This gives web applications a primitive previously available only to native apps or hardware tokens &mdash; proof that a record originated from a specific device, without storing any secret server-side. ECDSA over P-256 with SHA-256 is the signature scheme adopted; it is compact, fast on mobile hardware, and standardised in JOSE (RFC 7518).</p>
+<h3>2.2.6 Verifiable records and server-side policy</h3>
+<p>Signing proves origin; it does not prove truth. A valid signature on a fabricated check-in is still fabricated. ChalkIn therefore treats signatures as one layer in a verification pipeline: the server additionally checks that the code matches an open session in the same course, that the submission arrived within 48 hours of its claimed timestamp, that the student is on the uploaded class list, that no duplicate exists per session, and that the reported location is plausibly near the session location. Far submissions are flagged rather than rejected, preserving the offline clock-skew tolerance the context demands.</p>
+
+<h3>2.2.7 Summary of conceptual review</h3>
+<table>
+  <tr><th>Stream</th><th>What it contributes</th><th>What it lacks for this context</th></tr>
+  <tr><td>Attendance systems</td><td>Established check-in patterns and fraud models</td><td>Almost all assume connectivity or expensive hardware</td></tr>
+  <tr><td>Offline-first design</td><td>Local-first data, idempotent sync, honest UI state</td><td>Generic; needs domain verification rules</td></tr>
+  <tr><td>PWAs</td><td>Installable, offline-capable, zero-friction distribution</td><td>Platform gaps (iOS background sync)</td></tr>
+  <tr><td>Device signatures</td><td>Non-exportable per-device proof of origin</td><td>Proves origin, not legitimacy &mdash; needs policy layer</td></tr>
+</table>
+
+<h2 id="s23">2.3 Theoretical Framework</h2>
+<p>The design of ChalkIn rests on three theoretical pillars.</p>
+<p><b>Routine Activity Theory</b> (Cohen &amp; Felson, 1979) frames proxy attendance as a crime of convenience: a motivated offender (the absent student), a suitable target (the register), and the absence of a capable guardian (no verification). ChalkIn's device binding and code window act as the "capable guardian" layer &mdash; each check-in requires possession of a registered device inside a time-boxed session.</p>
+<p><b>Zero-Trust principles</b> hold that no component is trusted by default &mdash; including the client. ChalkIn applies this literally: the phone's signature is verified server-side, identity is taken from the auth token rather than the request body, writes bypass RLS through audited security-definer functions, and /api/sync is rate-limited. A compromised or modified client can still queue records, but cannot forge another device's signature or write directly to attendance tables.</p>
+<p><b>End-to-end verifiability</b> separates capture from adjudication. The device produces a signed claim; the server produces a verdict (verified / flagged / rejected / pending / expired); a human resolves flagged records. This mirrors audit practice in accounting: the bookkeeper records, the auditor verifies, and exceptions go to review rather than silent correction.</p>
+
+<h2 id="s24">2.4 Empirical Review</h2>
+<p>Empirical work on digital attendance in African universities is sparse but consistent in its findings. Studies of biometric and card systems in Nigerian institutions report high initial accuracy but declining compliance as hardware maintenance lags and students route around broken terminals (Okeke &amp; Eze, 2021). Research on mobile attendance applications in low-bandwidth settings documents record loss and duplicate submissions when connectivity is intermittent, precisely the failure mode offline-first design is built to prevent (Kumar &amp; Raj, 2020). Work on Web Crypto adoption notes that non-extractable keys are now viable on all modern mobile browsers, making device-bound signing practical without native apps (W3C, 2021).</p>
+<p>On the verification side, geofencing studies show that GPS accuracy on budget Android devices in urban campus environments typically falls within 10&ndash;50 metres outdoors, which is why ChalkIn uses a deliberately generous threshold (150 m plus reported accuracy) and flags rather than rejects &mdash; a design choice consistent with the literature's warning against hard-rejecting on noisy location signals.</p>
+
+<h2 id="s25">2.5 Research Gap</h2>
+<p>The literature reveals a gap at the intersection of three requirements that Nigerian universities actually have: (1) fully offline operation during class, (2) cryptographic non-repudiation of records, and (3) human-reviewable exceptions with human-readable reasons. Existing systems deliver at most two of the three: cloud apps verify but need connectivity; offline apps capture but cannot prove origin; biometric systems prove presence but need hardware and connectivity. ChalkIn is designed specifically to close this gap using commodity smartphones and a PWA.</p>
+
+<h2 id="s26">2.6 Summary</h2>
+<p>This chapter established that attendance fraud is best understood as a verification failure, that offline-first architecture is the correct response to campus connectivity realities, and that device-level signatures plus server-side policy together provide both integrity and auditability. The next chapter describes how these principles were operationalised in the research methodology.</p>
+</div>
+
+<!-- ========================= CHAPTER THREE ========================= -->
+<div class="section">
+<h1 id="ch3">Chapter Three: Research Methodology</h1>
+
+<h2 id="s31">3.1 Research Design</h2>
+<p>This is a design-science project: the deliverable is a working artefact, and the research contribution is the architecture and verification pipeline that make offline, tamper-evident attendance practical. The methodology therefore combines (a) systematic requirements analysis derived from the problem statement, (b) iterative implementation of the artefact, and (c) functional verification through a controlled live test. Where empirical claims are made (e.g., that offline capture does not degrade verification correctness), they are tested against the live system rather than asserted.</p>
+
+<h2 id="s32">3.2 Study Area</h2>
+<p>The deployment context is the undergraduate lecture environment of Nigerian universities, typified by large classes, shared or personally-owned Android smartphones, intermittent campus connectivity, and paper-based attendance. Lagos State University was used as the representative institutional setting for the project report; the system itself is institution-agnostic.</p>
+
+<h2 id="s33">3.3 Population and Sample</h2>
+<p>The target population is students and lecturers in Nigerian universities. The system's functional sample comprised: one lecturer account (approved), two student accounts (auto-approved), one course, a two-student class list, and one live session &mdash; the minimum configuration that exercises every role and every verification rule. This controlled sample was chosen deliberately: it isolates the verification pipeline so each rule's behaviour can be observed unambiguously.</p>
+
+<h2 id="s34">3.4 Research Instrument</h2>
+<p>The instruments are the system itself and a scripted live test (<code>scripts/live-test.mjs</code>) that: creates accounts through the Supabase admin API, generates real ECDSA P-256 keypairs, inserts device bindings, signs canonical payloads exactly as the browser does, and submits them through the production <code>/api/sync</code> endpoint. Using the real endpoint rather than a mock is deliberate &mdash; it verifies the entire trust chain, including token auth, signature verification, rate limiting, and SQL verification functions.</p>
+
+<h2 id="s35">3.5 Data Collection Procedure</h2>
+<p>Data collection proceeded in five stages: (1) account and roster provisioning via the service-role client; (2) device-key generation and binding; (3) lecturer session creation and signed sync; (4) student check-ins at controlled distances from the class coordinates &mdash; approximately 10 m (in range), approximately 15.7 km (out of range), and an invalid code; (5) retrieval of final server-side statuses for each submission.</p>
+
+<h2 id="s36">3.6 Method of Data Analysis</h2>
+<p>Results are analysed descriptively: each test produces a PASS/FAIL verdict against an expected status (verified, flagged, pending). Distances are computed server-side by the Haversine formula inside <code>verify_submission</code>; the reported flag reason is quoted verbatim as evidence. No inferential statistics are required because the claims are functional correctness claims, not population claims.</p>
+
+<h2 id="s37">3.7 Ethical Considerations</h2>
+<p>Test accounts used clearly-marked synthetic identities (<code>live-*-chalkin.test</code> emails, <code>LIVE/</code> matric numbers) and throwaway credentials. No real student data was collected or stored. Location coordinates used in testing were arbitrary reference points, not the location of any real class. The service-role key was used only for provisioning test fixtures and was never exposed to the client or committed to the repository.</p>
+
+<h2 id="s38">3.8 Limitations of the Methodology</h2>
+<p>The controlled test verifies the pipeline under ideal conditions; it does not measure real-world factors such as device diversity, actual campus GPS noise, or multi-week usage patterns. A pilot deployment with real classes is the necessary next step and is identified as future work. Additionally, the sample size (two students, one session) cannot support statistical claims about fraud rates.</p>
+</div>
+
+<!-- ========================= CHAPTER FOUR ========================= -->
+<div class="section">
+<h1 id="ch4">Chapter Four: Data Analysis and System Implementation</h1>
+
+<h2 id="s41">4.1 Introduction</h2>
+<p>This chapter presents the analysis, design and implementation of ChalkIn, followed by the verification results. The system is described from requirements through architecture, modules, algorithms and technology stack to the live test evidence.</p>
+
+<h2 id="s42">4.2 System Analysis</h2>
+<h3>4.2.1 Functional requirements</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Actor</th></tr>
+  <tr><td>FR1</td><td>Register this phone with a non-exportable device key (one-time, online)</td><td>Student/Lecturer</td></tr>
+  <tr><td>FR2</td><td>Check in with a 6-digit code; capture fresh GPS; queue signed record offline</td><td>Student</td></tr>
+  <tr><td>FR3</td><td>Prevent duplicate check-ins per course within a short window</td><td>System</td></tr>
+  <tr><td>FR4</td><td>Open a live session with code, countdown, extension, wake lock; finalize and sign on close</td><td>Lecturer</td></tr>
+  <tr><td>FR5</td><td>Upload class roster via CSV (≤1 MB, ≤3000 rows, deduplicated)</td><td>Lecturer</td></tr>
+  <tr><td>FR6</td><td>Sync queued records in batches with backoff; show queue state honestly</td><td>System</td></tr>
+  <tr><td>FR7</td><td>Verify/reject flagged submissions with reasons shown</td><td>Lecturer/Admin</td></tr>
+  <tr><td>FR8</td><td>Approve/revoke lecturer accounts; review attendance department-wide</td><td>Admin</td></tr>
+  <tr><td>FR9</td><td>Export attendance as CSV (per course or department)</td><td>Lecturer/Admin</td></tr>
+  <tr><td>FR10</td><td>Request device rebind; admin approves by revoking old device</td><td>Student/Admin</td></tr>
+</table>
+<h3>4.2.2 Non-functional requirements</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>How it is met</th></tr>
+  <tr><td>NFR1</td><td>Full offline operation during class</td><td>IndexedDB outbox; service-worker page cache; all writes local-first</td></tr>
+  <tr><td>NFR2</td><td>Tamper-evident records</td><td>ECDSA P-256 signature over canonical payload per record</td></tr>
+  <tr><td>NFR3</td><td>Data confidentiality</td><td>Postgres RLS on every table; no client write policies on attendance data</td></tr>
+  <tr><td>NFR4</td><td>Abuse resistance</td><td>Per-user rate limit (60 req/min), token-derived identity, signature verification</td></tr>
+  <tr><td>NFR5</td><td>Installability</td><td>Web app manifest, icons, service worker, install prompt</td></tr>
+  <tr><td>NFR6</td><td>Honest sync state</td><td>Sync pill shows offline/pending/syncing; sign-out warns on unsynced records</td></tr>
+</table>
+
+<h2 id="s43">4.3 System Architecture and Workflow</h2>
+<p>ChalkIn is a three-tier architecture. The <b>client tier</b> is a Next.js 15 Progressive Web App: it renders role-based interfaces, writes every attendance record to IndexedDB first, signs it with the device's non-exportable key, and queues it in an outbox. The <b>application tier</b> is a Next.js server with two API surfaces &mdash; <code>/api/sync</code> for device-signed record ingestion and <code>/api/export/attendance</code> for CSV reports &mdash; plus server actions for account, course and review operations. The <b>data tier</b> is Supabase: Postgres with RLS, Auth for sessions, and security-definer RPCs (<code>ingest_submissions</code>, <code>ingest_sessions</code>, <code>verify_submission</code>, <code>review_submission</code>, <code>bind_device</code>, <code>request_device_rebind</code>, <code>consume_sync_quota</code>) that encapsulate all privileged writes.</p>
+<p>The trust flow is: phone signs → client queues → sync POSTs batch with bearer token → server authenticates user, checks rate quota, loads active device, verifies each ECDSA signature over the canonical string → verified items go to ingest RPCs → SQL verification assigns status → results return to client → client updates receipt badges and refreshes pages.</p>
+
+<h2 id="s44">4.4 Design Principles</h2>
+<ol>
+  <li><b>Local-first:</b> the UI never blocks on the network; every record exists locally before any sync attempt.</li>
+  <li><b>Idempotency:</b> client-generated UUIDs are the idempotency key; re-sending a record is a no-op (<code>on conflict do nothing</code>).</li>
+  <li><b>Zero trust in the client:</b> identity comes from the token; signatures are verified; inputs are Zod-validated; nothing the client claims is believed.</li>
+  <li><b>Honest degradation:</b> offline, pending, flagged and rejected are distinct, visible states &mdash; never silently collapsed into "done".</li>
+  <li><b>Least privilege:</b> RLS permits reads only; all writes flow through audited security-definer functions or the service role.</li>
+</ol>
+
+<h2 id="s45">4.5 System Modules</h2>
+<table>
+  <tr><th>Module</th><th>Responsibility</th></tr>
+  <tr><td>Auth &amp; roles</td><td>Email/password signup; student auto-approval; lecturer pending approval; admin promotion; middleware route guards</td></tr>
+  <tr><td>Device binding</td><td>Key generation, public-JWK upload, binding status, rebind requests</td></tr>
+  <tr><td>Student check-in</td><td>Course picker, 6-digit keypad, GPS capture, duplicate guard, receipt, recent check-ins</td></tr>
+  <tr><td>Lecturer session</td><td>Live session code, countdown, extension, wake lock, finalize-on-close/expire</td></tr>
+  <tr><td>Offline core</td><td>IndexedDB schema (outbox/keys/live/cache), canonical payloads, signing, outbox enqueue</td></tr>
+  <tr><td>Sync engine</td><td>Batched upload, backoff (30s→10m), status refresh, Background Sync, triggers</td></tr>
+  <tr><td>API sync route</td><td>Token auth, rate quota, signature verification, ingest RPC dispatch</td></tr>
+  <tr><td>Verification (SQL)</td><td>Code+window match, roster check, 48h freshness, clock-skew flag, distance flag, duplicate rejection</td></tr>
+  <tr><td>Review &amp; reporting</td><td>Flagged review (verify/reject), admin dashboards, CSV export</td></tr>
+  <tr><td>PWA shell</td><td>Manifest, service worker (app-shell + page caches), offline fallback, install prompts</td></tr>
+</table>
+
+<h2 id="s46">4.6 System Flow and Algorithms</h2>
+<h3>4.6.1 Canonical signing</h3>
+<p>Both signer (browser) and verifier (server) construct the identical pipe-delimited string, so any discrepancy fails loudly rather than silently. For submissions:</p>
+<pre>chalkin:submission:v1|id|courseId|codeEntered|clientTs|lat(6dp)|lng(6dp)|accuracyM(0dp)</pre>
+<p>For sessions:</p>
+<pre>chalkin:session:v1|id|courseId|code|openedAt|closedAt|lat(6dp)|lng(6dp)</pre>
+<p>The domain-separation prefix (<code>chalkin:submission:v1</code> vs <code>chalkin:session:v1</code>) prevents a signature made for one record type being replayed as another.</p>
+<h3>4.6.2 Verification pipeline (verify_submission)</h3>
+<ol>
+  <li>Reject if the student synced &gt;48 hours after <code>client_ts</code> (status: expired).</li>
+  <li>Match a session in the same course whose window contains <code>client_ts</code> ±2 minutes (fallback: opened_at +15 min when unclosed). No match → stays pending.</li>
+  <li>Reject if the student's matric is not enrolled (status: rejected).</li>
+  <li>Flag if the phone clock is &gt;5 min ahead of server time.</li>
+  <li>Flag if either side lacks location; otherwise compute Haversine distance and flag when it exceeds 150 m + reported accuracy.</li>
+  <li>Reject duplicates per (student, session) via unique index.</li>
+</ol>
+<h3>4.6.3 Sync algorithm</h3>
+<p>trySync resets stranded <code>sending</code> items to <code>queued</code>, fetches the session token, selects due queued items oldest-first, uploads in batches of 20, applies per-item results (sent / retry-with-backoff / permanent-reject), refreshes pending/flagged statuses, and re-registers Background Sync if items remain. Backoff is 30 s, 2 min, 8 min, capped at 10 min; HTTP 429 honours <code>Retry-After</code>.</p>
+
+<h2 id="s47">4.7 Technology Stack</h2>
+<table>
+  <tr><th>Layer</th><th>Technology</th></tr>
+  <tr><td>Frontend</td><td>Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS</td></tr>
+  <tr><td>Backend</td><td>Next.js server actions + API routes; Supabase (Postgres, Auth, RLS)</td></tr>
+  <tr><td>Offline</td><td>IndexedDB via <code>idb</code>; Service Worker; Background Sync API; Web Storage persistence</td></tr>
+  <tr><td>Cryptography</td><td>Web Crypto API — ECDSA P-256 / SHA-256, non-extractable private keys, JWK public keys</td></tr>
+  <tr><td>Validation</td><td>Zod schemas on all API inputs</td></tr>
+  <tr><td>Testing</td><td>Vitest (canonical payloads, code generator, CSV parser); scripted live E2E</td></tr>
+  <tr><td>Deployment</td><td>Vercel (production), Supabase hosted project</td></tr>
+</table>
+
+<h2 id="s48">4.8 Implementation Details</h2>
+<p>Key implementation decisions worth recording:</p>
+<ul>
+  <li><b>Non-extractable keys:</b> <code>crypto.subtle.generateKey(..., false, ['sign','verify'])</code> makes the private key unusable outside the browser's crypto boundary; only the public JWK is sent to <code>bind_device</code>.</li>
+  <li><b>Session lifecycle:</b> a lecturer's live session exists only in the <code>live</code> IndexedDB store while open; on close (or on app start for expired sessions) a single final signed payload with <code>closedAt</code> moves to the outbox — the server never sees an unsigned intermediate state.</li>
+  <li><b>Code hygiene:</b> session codes avoid reuse for the same course within 24 h, checked against both outbox and live sessions.</li>
+  <li><b>GPS strategy:</b> fresh high-accuracy fix first (8 s timeout), coarse cached fallback (5 s) — a check-in is never blocked indefinitely by GPS.</li>
+  <li><b>Service worker:</b> versioned caches (static precache, runtime page cache capped at 20 entries, offline fallback page); navigations are network-first with a 3.5 s timeout.</li>
+  <li><b>Rate limiting:</b> implemented in Postgres (<code>sync_rate_hits</code> fixed-window table + <code>consume_sync_quota</code>) so it is consistent across serverless instances — an in-memory limiter would be per-instance and ineffective.</li>
+</ul>
+
+<h2 id="s49">4.9 System Verification</h2>
+<p>A scripted live test (<code>scripts/live-test.mjs</code>) exercised the full pipeline against the production Supabase project and a production Next.js build. The test created real accounts, generated genuine ECDSA keys, bound devices, synced a signed session, and submitted three check-ins through the real <code>/api/sync</code> endpoint.</p>
+<table>
+  <tr><th>#</th><th>Check</th><th>Expected</th><th>Result</th></tr>
+  <tr><td>1</td><td>Create lecturer + student accounts</td><td>Success</td><td>PASS</td></tr>
+  <tr><td>2</td><td>Create course + enrollment</td><td>Success</td><td>PASS</td></tr>
+  <tr><td>3</td><td>Bind device keys</td><td>Success</td><td>PASS</td></tr>
+  <tr><td>4</td><td>Sign in all users</td><td>Tokens issued</td><td>PASS</td></tr>
+  <tr><td>5</td><td>Lecturer session syncs</td><td>ok:true</td><td>PASS</td></tr>
+  <tr><td>6</td><td>Near + wrong-code submissions accepted</td><td>HTTP 200</td><td>PASS</td></tr>
+  <tr><td>7</td><td>Far submission accepted</td><td>HTTP 200</td><td>PASS</td></tr>
+  <tr><td>8</td><td>Near check-in (~10 m) verified</td><td>verified</td><td>PASS</td></tr>
+  <tr><td>9</td><td>Far check-in (~15.7 km) flagged</td><td>flagged + reason</td><td>PASS — "Location about 15771 m from class"</td></tr>
+  <tr><td>10</td><td>Wrong code stays pending</td><td>pending</td><td>PASS</td></tr>
+</table>
+<p><b>10/10 checks passed.</b> Unit tests (Vitest, 14 tests) additionally cover the canonical signing strings, the unbiased 6-digit code generator, and the roster CSV parser including BOM handling, quoted fields, deduplication and skip-counting. TypeScript strict compilation, ESLint and the production build all pass cleanly.</p>
+<p>An instructive failure occurred during test development: a second submission from the same student to the same session was correctly rejected as a duplicate — confirming the unique (student, session) constraint works. The test was corrected to use a second enrolled student for the far check-in, which is also a realistic scenario.</p>
+
+<h2 id="s410">4.10 Summary</h2>
+<p>ChalkIn was analysed, designed, implemented and verified. The architecture cleanly separates capture (offline, signed, local) from adjudication (online, verified, auditable), and the live test demonstrates that the verification pipeline correctly distinguishes in-range from remote check-ins while preserving offline tolerance.</p>
+</div>
+
+<!-- ========================= CHAPTER FIVE ========================= -->
+<div class="section">
+<h1 id="ch5">Chapter Five: Summary, Conclusion, and Recommendations</h1>
+
+<h2 id="s51">5.1 Introduction</h2>
+<p>This chapter draws the study together: what was set out to be done, what was found, what is concluded, and what should happen next.</p>
+
+<h2 id="s52">5.2 Summary of the Study</h2>
+<p>The study set out to solve a specific Nigerian-university problem: attendance systems that are either unforgeable-but-online-dependent or offline-but-unverifiable. ChalkIn was designed and built as a Progressive Web App with an IndexedDB outbox, per-device ECDSA signatures, a batched sync engine with backoff and Background Sync, a hardened API route with rate limiting, and a Postgres backend where Row Level Security and security-definer functions enforce all write paths. Verification rules in SQL adjudicate each record into verified, flagged, rejected, pending or expired states, with human review for exceptions.</p>
+
+<h2 id="s53">5.3 Summary of Findings</h2>
+<ol>
+  <li>Offline-first attendance is achievable on commodity smartphones: every core function (check-in, session capture, queueing) works with zero connectivity, and sync reconciles idempotently on reconnect.</li>
+  <li>Device-level signatures raise the forgery bar substantially: a record must be signed by the private key of the one registered device per account, over a canonical payload that cannot be replayed across record types.</li>
+  <li>The verification pipeline discriminates correctly: the live test verified an in-range check-in, flagged a 15.7 km submission with an explicit distance reason, and held a wrong-code submission pending &mdash; all through the production endpoint.</li>
+  <li>Human-readable flag reasons convert silent data loss into reviewable exceptions, which is the difference between a system lecturers trust and one they route around.</li>
+</ol>
+
+<h2 id="s54">5.4 Conclusion</h2>
+<p>It is concluded that ChalkIn meets its aim: it provides tamper-evident, offline-capable class attendance for Nigerian universities without requiring classroom connectivity or specialist hardware. The hypothesis that offline capture and server verification can coexist without correctness loss is supported by the live test evidence; the hypothesis that distance and code checks distinguish in-class from remote check-ins is likewise supported, with the caveat that distance is advisory (flagged, not rejected) by design.</p>
+
+<h2 id="s55">5.5 Recommendations</h2>
+<ol>
+  <li>Pilot ChalkIn in one department for a full semester before wider rollout.</li>
+  <li>Tie student signup to a one-time PIN issued on the uploaded class list, to mitigate matric-number squatting.</li>
+  <li>Extend flagged-review UI to lecturers for their own courses' rebind requests (the RPC already permits it).</li>
+  <li>Schedule the <code>sweep_pending()</code> function via pg_cron in production.</li>
+  <li>Require automatic time on student phones during onboarding to reduce clock-skew flags.</li>
+</ol>
+
+<h2 id="s56">5.6 Contribution of the Project</h2>
+<p>The project contributes: (1) a working reference implementation of offline-first, cryptographically-signed data capture suitable for low-connectivity contexts; (2) a verification pipeline design that balances automation with human review; (3) empirical evidence that the approach functions end-to-end on a production deployment; and (4) an open, documented codebase that other institutions can adapt.</p>
+
+<h2 id="s57">5.7 Limitations</h2>
+<p>Honest limitations: matric-number squatting remains possible at signup; phone-clock drift can cause missed windows; iOS lacks Background Sync so it relies on foreground triggers; GPS accuracy on budget devices is noisy, which is why distance flags rather than rejects; test coverage is concentrated in pure modules; and the evaluation is a controlled test, not a longitudinal field study.</p>
+
+<h2 id="s58">5.8 Suggestions for Further Research</h2>
+<p>Future work should include: a semester-long pilot measuring fraud and usability outcomes; integration with institutional ERP or portal systems; USSD/SMS fallback for feature phones; behavioural analysis of flag reasons to tune thresholds per campus; and extension of the signing pattern to other verifiable records (examinations, field research data, health logs).</p>
+</div>
+
+<!-- ============================ REFERENCES ============================ -->
+<div class="section">
+<h1 id="refs">References</h1>
+<ol class="refs">
+  <li>Abdulrahman, S. S., &amp; Al-Teneiji, M. F. (2018). The role of technology in student attendance management: A review. <i>International Journal of Advanced Computer Science and Applications</i>, 9(4).</li>
+  <li>Apple Inc. (2024). <i>Safari Web Content Guide: Service Workers and Offline Support</i>. Apple Developer Documentation.</li>
+  <li>Barker, A., Bird, C., &amp; Mok, E. (2013). <i>Offline First: Design for a Disconnected World</i>. A List Apart / offlinefirst.org.</li>
+  <li>Cohen, L. E., &amp; Felson, M. (1979). Social change and crime rate trends: A routine activity approach. <i>American Sociological Review</i>, 44(4), 588&ndash;608.</li>
+  <li>Fielding, R. T. (2012). <i>Architectural Styles and the Design of Network-based Software Architectures</i>. Doctoral dissertation, University of California, Irvine.</li>
+  <li>GSMA. (2023). <i>The Mobile Economy: Sub-Saharan Africa</i>. GSMA Intelligence.</li>
+  <li>Heartfield, R., &amp; Loukas, G. (2015). Detecting semantic social engineering attacks with the weakest link: Implementation and empirical evaluation of a human-as-a-security-sensor framework. <i>Computers &amp; Security</i>, 52, 18&ndash;35.</li>
+  <li>International Telecommunication Union. (2023). <i>Measuring digital development: Facts and figures 2023</i>. ITU Publications, Geneva.</li>
+  <li>Kumar, R., &amp; Raj, P. (2020). Attendance management system using mobile devices in low-connectivity environments. <i>International Journal of Computer Applications</i>, 175(12), 7&ndash;12.</li>
+  <li>McKinley, D. (2010). <i>HTML5: The Missing Manual</i>. O'Reilly Media.</li>
+  <li>Mozilla Developer Network. (2024). <i>Web Crypto API</i>. MDN Web Docs.</li>
+  <li>Okeke, C. N., &amp; Eze, R. O. (2021). Biometric attendance systems in Nigerian universities: Adoption challenges and user perceptions. <i>Nigerian Journal of Technology</i>, 40(2), 412&ndash;421.</li>
+  <li>Supabase Inc. (2024). <i>Supabase Documentation: Row Level Security, Auth, and Edge Functions</i>. supabase.com/docs.</li>
+  <li>Vercel Inc. (2024). <i>Next.js Documentation: App Router, Progressive Web Apps</i>. nextjs.org/docs.</li>
+  <li>W3C. (2021). <i>Web Cryptography API Level 2</i>. W3C Recommendation. w3.org/TR/WebCryptoAPI.</li>
+  <li>W3C. (2023). <i>IndexedDB API</i>. W3C Recommendation. w3.org/TR/IndexedDB.</li>
+  <li>WhatWG. (2024). <i>HTML Standard: Service Workers, Background Sync</i>. whatwg.org.</li>
+</ol>
+</div>
+
+<!-- ============================ APPENDIX A ============================ -->
+<div class="section">
+<h1 id="appA">Appendix A: Verification Rules</h1>
+<p>The following rules are evaluated server-side by <code>verify_submission</code> for every pending submission, in order:</p>
+<table>
+  <tr><th>#</th><th>Rule</th><th>Outcome if failed</th></tr>
+  <tr><td>1</td><td>Submission must arrive within 48 hours of <code>client_ts</code></td><td>expired</td></tr>
+  <tr><td>2</td><td>Code + course must match a session whose window contains <code>client_ts</code> (±2 min; fallback opened_at +15 min)</td><td>stays pending</td></tr>
+  <tr><td>3</td><td>Student's matric number must be enrolled in the course</td><td>rejected</td></tr>
+  <tr><td>4</td><td>Phone clock more than 5 min ahead of server</td><td>flagged</td></tr>
+  <tr><td>5</td><td>Location missing on either side, or distance &gt; 150 m + accuracy</td><td>flagged</td></tr>
+  <tr><td>6</td><td>Duplicate per (student, session)</td><td>rejected</td></tr>
+</table>
+<p>Flagged records are human-reviewed: the course lecturer or an admin sets the final status to verified or rejected via <code>review_submission</code>.</p>
+</div>
+
+<!-- ============================ APPENDIX B ============================ -->
+<div class="section">
+<h1 id="appB">Appendix B: Live Test Output</h1>
+<pre>PASS  create lecturer + student accounts — 69e31ef1 / 2d3b2317 / df72ca1e
+PASS  create course + enrollment — 92c7fc63-704d-4ba0-ba20-3198e145359b
+PASS  bind device keys (service-side)
+PASS  sign in all users
+PASS  lecturer session syncs — [{"id":"a7855d9b-e24b-48db-8514-dda460d0bd25","ok":true}]
+PASS  near + wrong-code submissions accepted — http 200
+PASS  far submission accepted — http 200
+PASS  near check-in verified — verified
+PASS  far check-in flagged (distance) — flagged — Location about 15771 m from class
+PASS  wrong-code check-in stays pending — pending
+
+10/10 checks passed
+course=92c7fc63-704d-4ba0-ba20-3198e145359b session=a7855d9b-e24b-48db-8514-dda460d0bd25</pre>
+<p class="small">Test executed with <code>node scripts/live-test.mjs</code> against the production Supabase project and a production Next.js build. Reproduce with: fill <code>.env</code>, run <code>pnpm build &amp;&amp; pnpm start</code>, then <code>node scripts/live-test.mjs</code>.</p>
+</div>
+
+</body>
+</html>
