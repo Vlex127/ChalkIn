@@ -67,8 +67,8 @@ export function LecturerSignupForm() {
       </form>
 
       <p className="mt-5 border-l-2 border-coral pl-3 text-sm leading-6 text-ink/70">
-        An admin must approve lecturer accounts before courses and sessions are
-        available.
+        The departmental head must approve lecturer accounts before courses and
+        sessions are available.
       </p>
       <div className="mt-6 space-y-1 border-t border-ink/15 pt-4 text-sm text-ink/70">
         <p>

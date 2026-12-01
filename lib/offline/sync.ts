@@ -24,16 +24,35 @@ const ERROR_TEXT: Record<string, string> = {
 };
 
 // ---- tiny subscription so the UI can re-render sync badges ----------------
-const listeners = new Set<() => void>();
-export const subscribeToSync = (cb: () => void) => {
+// The listener receives how many outbox items the server confirmed, so pages
+// can refresh server-rendered data only when something actually changed.
+const listeners = new Set<(sent: number) => void>();
+export const subscribeToSync = (cb: (sent: number) => void) => {
   listeners.add(cb);
   return () => void listeners.delete(cb);
 };
-const notify = () => listeners.forEach((f) => f());
+const notify = (sent: number) => listeners.forEach((f) => f(sent));
 
 let running = false;
 
-async function retryLater(items: OutboxItem[], why: string) {
+/** Ask the browser to wake us for a background sync when connectivity returns. */
+export async function requestBackgroundSync(): Promise<void> {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    const sync = (reg as ServiceWorkerRegistration & {
+      sync?: { register(tag: string): Promise<void> };
+    })?.sync;
+    await sync?.register("chalkin-sync");
+  } catch {
+    // Unsupported (iOS Safari) or denied — the interval/online triggers cover it.
+  }
+}
+
+async function retryLater(
+  items: OutboxItem[],
+  why: string,
+  delayMs?: number,
+) {
   const db = await getDb();
   for (const it of items) {
     const attempts = it.attempts + 1;
@@ -42,21 +61,27 @@ async function retryLater(items: OutboxItem[], why: string) {
       state: 'queued',
       attempts,
       lastError: why,
-      nextAttemptAt: Date.now() + backoffMs(attempts),
+      nextAttemptAt:
+        Date.now() + (delayMs ?? backoffMs(attempts)),
     });
   }
 }
 
-async function applyResults(batch: OutboxItem[], results: Result[]) {
+async function applyResults(
+  batch: OutboxItem[],
+  results: Result[],
+): Promise<number> {
   const db = await getDb();
   const byId = new Map(results.map((r) => [r.id, r]));
   const retry: OutboxItem[] = [];
+  let sent = 0;
 
   for (const it of batch) {
     const r = byId.get(it.id);
     if (!r || r.error === 'server_error') {
       retry.push(it);
     } else if (r.ok) {
+      sent += 1;
       await db.put('outbox', {
         ...it,
         state: 'sent',
@@ -66,6 +91,11 @@ async function applyResults(batch: OutboxItem[], results: Result[]) {
       });
     } else {
       // Permanent failure: do not retry, show the reason to the user.
+      console.warn('[chalkin] sync rejected', {
+        id: it.id,
+        kind: it.kind,
+        error: r.error ?? 'unknown',
+      });
       await db.put('outbox', {
         ...it,
         state: 'sent',
@@ -75,6 +105,7 @@ async function applyResults(batch: OutboxItem[], results: Result[]) {
     }
   }
   if (retry.length) await retryLater(retry, 'server_error');
+  return sent;
 }
 
 /** Pull the latest verdict for submissions that were still pending or flagged. */
@@ -112,10 +143,14 @@ async function refreshStatuses(userId: string) {
  * Safe to call any time, any number of times. Does nothing if offline, already
  * running, or not logged in (the queue is left untouched in that case).
  */
-export async function trySync(userId: string): Promise<void> {
-  if (running) return;
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+export async function trySync(
+  userId: string,
+  options: { force?: boolean } = {},
+): Promise<number> {
+  if (running) return 0;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return 0;
   running = true;
+  let sent = 0;
 
   try {
     const db = await getDb();
@@ -128,11 +163,14 @@ export async function trySync(userId: string): Promise<void> {
 
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
-    if (!token) return;
+    if (!token) return 0;
 
     const now = Date.now();
     const due = (await db.getAllFromIndex('outbox', 'by-user', userId))
-      .filter((i) => i.state === 'queued' && i.nextAttemptAt <= now)
+      .filter(
+        (i) =>
+          i.state === 'queued' && (options.force === true || i.nextAttemptAt <= now),
+      )
       .sort((a, b) => a.createdAt - b.createdAt);
 
     for (let i = 0; i < due.length; i += BATCH) {
@@ -158,18 +196,39 @@ export async function trySync(userId: string): Promise<void> {
       }
 
       if (!res.ok) {
-        await retryLater(batch, res.status === 401 ? 'auth' : `http_${res.status}`);
+        if (res.status === 401) {
+          console.warn('[chalkin] sync auth expired');
+        }
+        // Honor Retry-After on 429 so we don't hammer the rate limiter.
+        const retryAfter = Number(res.headers.get('retry-after'));
+        const delay =
+          res.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0
+            ? retryAfter * 1000
+            : undefined;
+        await retryLater(
+          batch,
+          res.status === 401 ? 'auth' : `http_${res.status}`,
+          delay,
+        );
         break;
       }
 
       const body = (await res.json()) as { results: Result[] };
-      await applyResults(batch, body.results);
+      sent += await applyResults(batch, body.results);
     }
 
     await refreshStatuses(userId);
+
+    // Anything still queued (backoff, offline mid-batch) should wake us via
+    // Background Sync when the browser thinks connectivity is back.
+    const remaining = await db.getAllFromIndex('outbox', 'by-user', userId);
+    if (remaining.some((i) => i.state === 'queued')) {
+      await requestBackgroundSync();
+    }
+    return sent;
   } finally {
     running = false;
-    notify();
+    notify(sent);
   }
 }
 
@@ -183,15 +242,22 @@ export function startSyncTriggers(userId: string): () => void {
   const onVisible = () => {
     if (document.visibilityState === 'visible') run();
   };
+  // Background Sync (Android/Chrome): the service worker posts this when the
+  // OS delivers a 'chalkin-sync' event, even if the page was suspended.
+  const onSwMessage = (event: MessageEvent) => {
+    if ((event.data as { type?: string } | null)?.type === 'chalkin:sync') run();
+  };
 
   window.addEventListener('online', run);
   document.addEventListener('visibilitychange', onVisible);
+  navigator.serviceWorker?.addEventListener('message', onSwMessage);
   const timer = window.setInterval(onVisible, 60_000);
   run();
 
   return () => {
     window.removeEventListener('online', run);
     document.removeEventListener('visibilitychange', onVisible);
+    navigator.serviceWorker?.removeEventListener('message', onSwMessage);
     window.clearInterval(timer);
   };
 }

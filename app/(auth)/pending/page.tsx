@@ -51,14 +51,14 @@ export default async function PendingPage() {
       </h1>
       <p className="mt-3 break-words text-sm leading-6 text-ink/70">
         {profile.full_name ? `Thanks, ${profile.full_name}. ` : ""}
-        An admin needs to approve the account before courses and sessions become
-        available.
+        The departmental head needs to approve the account before courses and
+        sessions become available.
       </p>
 
       <div className="mt-7 border-y border-ink/15 py-5">
         <h2 className="text-sm font-semibold">What happens next</h2>
         <ol className="mt-3 space-y-2 text-sm leading-6 text-ink/70">
-          <li>1. An admin checks your staff details.</li>
+          <li>1. The departmental head checks your staff details.</li>
           <li>2. ChalkIn opens the lecturer dashboard after approval.</li>
         </ol>
       </div>

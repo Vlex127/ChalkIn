@@ -8,6 +8,7 @@ build/
 *.log
 next-env.d.ts
 *.tsbuildinfo
+certificates/
 
 # Supabase CLI local state
 supabase/.temp/

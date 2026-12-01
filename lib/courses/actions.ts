@@ -8,8 +8,11 @@ import { parseRosterCsv, type RosterRow } from "./csv";
 
 export type CourseFormState = { error: string | null };
 export type RosterFormState = { error: string | null; message: string | null };
+export type ReviewFormState = { error: string | null; message: string | null };
 
 const NOT_CONFIGURED = "Supabase is not configured yet.";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const read = (formData: FormData, key: string) => {
   const value = formData.get(key);
@@ -144,5 +147,62 @@ export async function importRoster(
   return {
     error: null,
     message: `Saved ${saved} row${saved === 1 ? "" : "s"}.${skippedText}`,
+  };
+}
+
+const reviewError = (message: string) => {
+  if (message.includes("not_allowed")) {
+    return "You do not teach this course.";
+  }
+  if (message.includes("bad_status")) {
+    return "That review action is not valid.";
+  }
+  console.error("review_submission failed", message);
+  return "The check-in could not be updated. Try again.";
+};
+
+export async function reviewFlaggedSubmission(
+  courseId: string,
+  submissionId: string,
+  _prev: ReviewFormState,
+  formData: FormData,
+): Promise<ReviewFormState> {
+  if (!UUID.test(courseId) || !UUID.test(submissionId)) {
+    return { error: "That check-in is not valid.", message: null };
+  }
+
+  const decision = read(formData, "decision");
+  if (decision !== "verified" && decision !== "rejected") {
+    return { error: "That review action is not valid.", message: null };
+  }
+
+  let supabase;
+  try {
+    supabase = await createSupabaseServerClient();
+  } catch {
+    return { error: NOT_CONFIGURED, message: null };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { error } = await supabase.rpc("review_submission", {
+    p_id: submissionId,
+    p_status: decision,
+  });
+  if (error) return { error: reviewError(error.message), message: null };
+
+  revalidatePath(`/courses/${courseId}`);
+  revalidatePath("/courses");
+  revalidatePath("/home");
+  revalidatePath("/dashboard");
+  revalidatePath("/admin/attendance");
+  revalidatePath(`/admin/attendance/${courseId}`);
+
+  return {
+    error: null,
+    message: decision === "verified" ? "Check-in verified." : "Check-in rejected.",
   };
 }

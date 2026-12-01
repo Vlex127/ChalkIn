@@ -23,8 +23,8 @@ export default function LecturerSignupPage() {
         Request lecturer access
       </h1>
       <p className="mt-3 text-sm leading-6 text-ink/70">
-        Create an account with your staff number. An admin reviews every
-        lecturer request.
+        Create an account with your staff number. The departmental head reviews
+        every lecturer request.
       </p>
       <LecturerSignupForm />
     </>

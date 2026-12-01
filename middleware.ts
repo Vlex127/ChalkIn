@@ -9,6 +9,7 @@ const PROTECTED_PREFIXES = [
   "/pending",
   "/bind",
   "/mark",
+  "/admin",
 ];
 
 const matches = (path: string, prefixes: string[]) =>

@@ -13,21 +13,40 @@ const round6 = (n: number) => Number(n.toFixed(6));
 
 type Position = { lat: number; lng: number; accuracy: number };
 
-// GPS works without internet. Never block the student for more than ~4s.
+// GPS works without internet. First ask for a fresh, accurate fix; if the
+// device refuses or times out, fall back to a cached/coarse fix rather than
+// blocking the check-in indefinitely.
 function getPosition(): Promise<Position | null> {
   if (typeof navigator === 'undefined' || !navigator.geolocation) return Promise.resolve(null);
-  return new Promise((resolve) =>
+
+  const read = (p: GeolocationPosition): Position => ({
+    lat: round6(p.coords.latitude),
+    lng: round6(p.coords.longitude),
+    accuracy: Math.round(p.coords.accuracy),
+  });
+
+  return new Promise((resolve) => {
+    let fallbackTried = false;
+
+    const useFallback = () => {
+      if (fallbackTried) {
+        resolve(null);
+        return;
+      }
+      fallbackTried = true;
+      navigator.geolocation.getCurrentPosition(
+        (p) => resolve(read(p)),
+        () => resolve(null),
+        { enableHighAccuracy: false, timeout: 5000, maximumAge: 120_000 },
+      );
+    };
+
     navigator.geolocation.getCurrentPosition(
-      (p) =>
-        resolve({
-          lat: round6(p.coords.latitude),
-          lng: round6(p.coords.longitude),
-          accuracy: Math.round(p.coords.accuracy),
-        }),
-      () => resolve(null),
-      { enableHighAccuracy: false, timeout: 4000, maximumAge: 120_000 },
-    ),
-  );
+      (p) => resolve(read(p)),
+      useFallback,
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 },
+    );
+  });
 }
 
 export const receiptCode = (id: string) => id.slice(0, 4).toUpperCase();

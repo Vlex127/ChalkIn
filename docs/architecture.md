@@ -21,8 +21,12 @@ records sync when a connection returns.
 - PWA shell: `public/sw.js` caches the app shell and static assets,
   `public/manifest.json` and the icons make it installable, and
   `components/PwaRegister.tsx` handles registration and install prompts.
+- Auth screens, dashboards, course setup, roster upload, and attendance reports.
+- Device registration at `/bind`, student check-in at `/home`, and lecturer
+  session capture at `/mark/[courseId]`.
 
-The dashboards, roster upload, and attendance screens are not built yet.
+Remaining: broader test coverage (sync engine, server actions), lecturer-facing
+rebind approvals, and the pilot-risk items below.
 
 ## Stack
 
@@ -33,9 +37,9 @@ The dashboards, roster upload, and attendance screens are not built yet.
 | Styling    | Tailwind CSS                                  |
 | Backend    | Supabase (Postgres, Auth, RLS)                |
 | Validation | Zod                                           |
-| Offline    | IndexedDB (`idb`) + service worker (`public/sw.js`) |
+| Offline    | IndexedDB (`idb`) + service worker (`public/sw.js`) + Background Sync |
 | Crypto     | Web Crypto ECDSA P-256 device keys            |
-| Tests      | Vitest (planned)                              |
+| Tests      | Vitest (`tests/`, `pnpm test`)                 |
 
 ## Layout
 
@@ -43,18 +47,28 @@ The dashboards, roster upload, and attendance screens are not built yet.
 app/
   page.tsx                 landing page
   api/sync/route.ts        verify signatures, call ingest_* with service role
+  api/export/attendance/   CSV export (per-course or department-wide)
+  bind/page.tsx            one-time phone registration
+  (student)/home/page.tsx  check-in and attendance summary
+  (lecturer)/mark/[courseId]/page.tsx  live session screen
 components/
   PwaRegister.tsx          service worker registration + install prompt
+  device/BindPhone.tsx     generate key, bind, and report binding state
+  student/StudentCheckIn.tsx  course picker, keypad, receipt, duplicate guard
+  lecturer/SessionControl.tsx  start, extend, close, wake lock, sync status
+  offline/SyncPill.tsx     shared sync badge
 public/
   sw.js                    app-shell and static asset cache
   offline.html             offline fallback
 lib/
+  attendance.ts            shared student course totals
   code.ts                  6-digit code generator
   crypto/canonical.ts      canonical string shared by signer and verifier
   crypto/deviceKey.ts      generate non-extractable key, bind phone, sign
   offline/db.ts            IndexedDB schema and wrapper
   offline/outbox.ts        enqueue submissions and sessions
   offline/sync.ts          batch sync, retry, status refresh
+  offline/useSyncStatus.ts sync triggers and queue badge state
   supabase/client.ts       browser Supabase client
 supabase/
   migrations/20261112192000_init.sql tables, RLS policies, verification, RPCs
@@ -93,6 +107,17 @@ The migration is the source of truth. Summary:
 5. Verification (code, time window, roster, location, duplicates, expiry) runs
    in SQL. A submission with no matching session stays `pending`.
 6. The client stores each result and retries only transient failures.
+7. `/api/sync` enforces a per-user quota (`consume_sync_quota`, 60 req/min)
+   before any signature work; clients honor `Retry-After` on 429.
+8. When items remain queued the client registers a `chalkin-sync` Background
+   Sync tag; the service worker relays it to open pages, which run `trySync`.
+   iOS has no Background Sync, so app-open/visibility/online/60s triggers
+   remain the fallback.
+9. Sign-out flushes the queue first and warns if records are still unsynced.
+
+Web Crypto requires a secure context. Device registration and signed check-ins
+work on `localhost` or HTTPS, but the UI blocks them on `http://<lan-ip>` and
+asks for the HTTPS address.
 
 ## RLS rules
 
@@ -101,8 +126,9 @@ The migration is the source of truth. Summary:
 - Students cannot read `sessions`, because the code lives there. Students get
   their percentages from the `my_attendance()` function.
 - Lecturers see only data for courses they teach, and only when `approved = true`.
-- Signup can claim `student` or `lecturer` only. Lecturers start unapproved.
-  Admins are created by hand.
+- Signup can claim `student` or `lecturer` only. Lecturers start unapproved and
+  are approved by a departmental head (`admin`) from `/admin/lecturers`. Admins
+  are created by hand.
 
 ## Verification rules
 
@@ -124,8 +150,12 @@ For each pending submission, the server checks:
 - Put `SUPABASE_SERVICE_ROLE_KEY` in server-only env vars. Never prefix it with
   `NEXT_PUBLIC_`.
 - Enable `pg_cron` and schedule the commented `sweep_pending` job.
-- Apply `supabase/migrations/20261112192000_init.sql` to a fresh dev project
-  before pointing the app at it.
+- Apply `supabase/migrations/20261112192000_init.sql` and the later migrations
+  (`20261118090000_import_roster_dedupe.sql`,
+  `20261118120000_admin_approvals.sql`, `20261201000000_hardening.sql`) to a
+  fresh dev project before pointing the app at it. The hardening migration adds
+  the sync rate limit, rebind requests, admin review, and the wider
+  `devices_read` policy — `/api/sync` returns 500 without it.
 
 ## Known gaps
 
@@ -134,10 +164,14 @@ For each pending submission, the server checks:
   PIN on the class list or a school-email check.
 - **Clock mismatch.** A phone clock far off will miss the session window.
   Prompt students to enable automatic time.
-- **Rebind abuse.** A student could repeatedly ask for a new phone. Lecturer
-  approval on each rebind is the control.
-- **Rate limiting.** `/api/sync` has no rate limit yet.
-- **Tests.** No test runner is configured yet.
+- **Rebind abuse.** A student can request a new phone from `/bind`
+  (`request_device_rebind`, once per 24h); approval revokes the old device.
+  Admins approve at `/admin/lecturers`; the RPC also allows lecturers who
+  teach the student's courses, but there is no lecturer UI for it yet.
+- **Rate limiting.** `/api/sync` is limited to 60 requests/minute per user via
+  `consume_sync_quota`; there is no IP-level or global limit.
+- **Tests.** Vitest covers `lib/crypto/canonical.ts`, `lib/code.ts`, and
+  `lib/courses/csv.ts`. The sync engine and API route still need coverage.
 
 ## Open questions
 

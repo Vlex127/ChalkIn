@@ -1,4 +1,4 @@
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `chalkin-static-${VERSION}`;
 const PAGE_CACHE = `chalkin-pages-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
@@ -37,6 +37,21 @@ self.addEventListener("activate", (event) => {
         ),
       )
       .then(() => self.clients.claim()),
+  );
+});
+
+// Chrome/Android: the browser fires this when connectivity returns and the
+// page may be dead. Wake every controlled client so it can run trySync.
+self.addEventListener("sync", (event) => {
+  if (event.tag !== "chalkin-sync") return;
+  event.waitUntil(
+    self.clients
+      .matchAll({ includeUncontrolled: true, type: "window" })
+      .then((clients) =>
+        clients.forEach((client) =>
+          client.postMessage({ type: "chalkin:sync" }),
+        ),
+      ),
   );
 });
 

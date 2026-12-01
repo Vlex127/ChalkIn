@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { SupabaseSetupNotice } from "@/components/SupabaseSetupNotice";
 import { RosterUploadForm } from "@/components/courses/RosterUploadForm";
+import { ReviewSubmissionForm } from "@/components/courses/ReviewSubmissionForm";
+import { SyncStatus } from "@/components/offline/SyncStatus";
 import { isSupabaseConfigured } from "@/lib/supabase/configured";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -49,6 +51,21 @@ type SummaryRow = {
   attended: number;
 };
 
+type FlaggedSubmission = {
+  id: string;
+  student_id: string;
+  code_entered: string;
+  client_ts: string;
+  received_at: string;
+  flag_reason: string | null;
+};
+
+type StudentProfile = {
+  id: string;
+  full_name: string | null;
+  matric_no: string | null;
+};
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const dateFormat = new Intl.DateTimeFormat("en-NG", {
@@ -90,8 +107,14 @@ export default async function CourseDetailPage({
   if (profile.role !== "lecturer") redirect("/dashboard");
   if (!profile.approved) redirect("/pending");
 
-  const [courseResult, rosterResult, sessionResult, sessionCountResult, summaryResult] =
-    await Promise.all([
+  const [
+    courseResult,
+    rosterResult,
+    sessionResult,
+    sessionCountResult,
+    summaryResult,
+    flaggedResult,
+  ] = await Promise.all([
       supabase
         .from("courses")
         .select("id, code, title, semester")
@@ -117,6 +140,15 @@ export default async function CourseDetailPage({
         .select("matric_no, full_name, total_sessions, attended")
         .eq("course_id", id)
         .order("matric_no"),
+      supabase
+        .from("submissions")
+        .select(
+          "id, student_id, code_entered, client_ts, received_at, flag_reason",
+        )
+        .eq("course_id", id)
+        .eq("status", "flagged")
+        .order("received_at", { ascending: false })
+        .limit(50),
     ]);
 
   const course = courseResult.data as Course | null;
@@ -125,7 +157,20 @@ export default async function CourseDetailPage({
   const roster = (rosterResult.data ?? []) as Enrollment[];
   const sessions = (sessionResult.data ?? []) as Session[];
   const summary = (summaryResult.data ?? []) as SummaryRow[];
+  const flagged = (flaggedResult.data ?? []) as FlaggedSubmission[];
   const sessionCount = sessionCountResult.count ?? sessions.length;
+
+  const flaggedStudentIds = [...new Set(flagged.map((row) => row.student_id))];
+  const flaggedProfiles = new Map<string, StudentProfile>();
+  if (flaggedStudentIds.length > 0) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("id, full_name, matric_no")
+      .in("id", flaggedStudentIds);
+    for (const student of (data ?? []) as StudentProfile[]) {
+      flaggedProfiles.set(student.id, student);
+    }
+  }
 
   const expected = summary.reduce((total, row) => total + row.total_sessions, 0);
   const attended = summary.reduce((total, row) => total + row.attended, 0);
@@ -155,6 +200,22 @@ export default async function CourseDetailPage({
             <p className="mt-2 text-lg leading-7 text-ink/70">{course.title}</p>
           ) : null}
         </header>
+
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <Link
+            href={`/mark/${course.id}`}
+            className="inline-flex min-h-12 items-center rounded-lg bg-coral px-5 font-semibold text-ink transition-colors hover:bg-coral/90"
+          >
+            Start session
+          </Link>
+          <a
+            href={`/api/export/attendance?course=${course.id}`}
+            className="inline-flex min-h-12 items-center rounded-lg border border-ink/40 bg-paper px-5 text-sm font-semibold text-ink/75 transition-colors hover:border-ink/60 hover:text-ink"
+          >
+            Export CSV
+          </a>
+          <SyncStatus userId={user.id} />
+        </div>
 
         <dl className="mt-8 grid border-y-2 border-ink bg-paper sm:grid-cols-3 sm:divide-x sm:divide-ink/20">
           <div className="p-5 sm:p-6">
@@ -333,6 +394,64 @@ export default async function CourseDetailPage({
                 </div>
               )}
             </section>
+
+            {flaggedResult.error || flagged.length > 0 ? (
+              <section aria-labelledby="flagged-heading">
+                <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
+                  <h2
+                    id="flagged-heading"
+                    className="font-display text-2xl font-bold"
+                  >
+                    Flagged check-ins
+                  </h2>
+                  <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink/65">
+                    {flagged.length} to review
+                  </p>
+                </div>
+
+                {flaggedResult.error ? (
+                  <div
+                    role="alert"
+                    className="mt-5 border-l-4 border-red-500 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800"
+                  >
+                    Flagged check-ins could not be loaded. Refresh the page.
+                  </div>
+                ) : (
+                  <ul className="mt-5 divide-y divide-ink/15 border-y border-ink/20 bg-paper">
+                    {flagged.map((submission) => {
+                      const student = flaggedProfiles.get(submission.student_id);
+                      return (
+                        <li
+                          key={submission.id}
+                          className="flex flex-wrap items-start justify-between gap-4 px-5 py-4"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-semibold">
+                              {student?.full_name || "Unknown student"}
+                            </p>
+                            <p className="mt-1 font-mono text-xs text-ink/65">
+                              {student?.matric_no || "No matric no."}
+                              {" · "}Code {submission.code_entered}
+                            </p>
+                            <p className="mt-2 text-sm leading-6 text-ink/75">
+                              {submission.flag_reason || "Flagged for review"}
+                            </p>
+                            <p className="mt-1 text-xs leading-5 text-ink/55">
+                              Submitted {formatDate(submission.client_ts)} · Synced{" "}
+                              {formatDate(submission.received_at)}
+                            </p>
+                          </div>
+                          <ReviewSubmissionForm
+                            courseId={course.id}
+                            submissionId={submission.id}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            ) : null}
 
             <section aria-labelledby="attendance-heading">
               <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">

@@ -56,10 +56,10 @@ type Result = {
   error?: string;
 };
 
-const json = (body: unknown, status: number) =>
+const json = (body: unknown, status: number, headers?: HeadersInit) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
   });
 
 async function verifySignature(
@@ -120,6 +120,17 @@ export async function POST(req: Request) {
   const { data: authData, error: authError } = await admin.auth.getUser(token);
   if (authError || !authData.user) return json({ error: "unauthorized" }, 401);
   const userId = authData.user.id;
+
+  // Per-user fixed-window quota. Stops a leaked token + device key from
+  // flooding ingest_* even though signatures still have to verify.
+  const { data: allowed, error: quotaError } = await admin.rpc(
+    "consume_sync_quota",
+    { p_user: userId },
+  );
+  if (quotaError) return json({ error: "server_error" }, 500);
+  if (allowed === false) {
+    return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
+  }
 
   const { data: profile, error: profileError } = await admin
     .from("profiles")

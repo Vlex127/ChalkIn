@@ -9,10 +9,11 @@ returns. It is built for large classes and patchy data.
 ## Status
 
 Early build. The landing page, offline core, sync route, initial database
-migration, auth screens, PWA shell, lecturer course setup, roster upload, and
-attendance reports exist. The migration is applied to a live Supabase project
-and the signup trigger, role defaults, login, course RPCs, and RLS were verified
-against it. Student check-in and session capture are next.
+migration, auth screens, PWA shell, lecturer course setup, roster upload,
+attendance reports, device registration, student check-in, and lecturer session
+capture exist. The migration is applied to a live Supabase project and the
+signup trigger, role defaults, login, course RPCs, device binding, sync
+ingestion, and RLS were verified against it.
 
 ## Stack
 
@@ -39,10 +40,11 @@ Open <http://localhost:3000>.
 ## Scripts
 
 ```bash
-pnpm dev     # local dev server
-pnpm build   # production build
-pnpm start   # run the production build
-pnpm lint    # eslint
+pnpm dev        # local dev server
+pnpm dev:https  # local dev over HTTPS for phone testing
+pnpm build      # production build
+pnpm start      # run the production build
+pnpm lint       # eslint
 ```
 
 ## Environment variables
@@ -64,11 +66,12 @@ git-ignored.
 
 ```
 app/                 routes, landing page, auth pages, /api/sync route
-components/          shared React components (auth forms, sign out)
+components/          shared UI, auth, courses, student, lecturer, offline
 lib/
+  attendance.ts      shared student course totals
   auth/              server actions for login, signup, sign out
   crypto/            canonical signing strings, device keys
-  offline/           IndexedDB schema, outbox, sync engine
+  offline/           IndexedDB schema, outbox, sync engine, sync status hook
   supabase/          browser, server, and service-role clients
 supabase/migrations/ database schema, RLS, and RPCs
 docs/                architecture, flows, and notes
@@ -84,17 +87,15 @@ Supabase signup metadata and stores them on `profiles` through the
 
 - **Students** are active immediately and land on `/home`.
 - **Lecturers** are created with `approved = false` and land on `/pending`.
-  Approve them from the SQL editor:
-
-  ```sql
-  update profiles set approved = true where role = 'lecturer';
-  ```
-
+  The departmental head approves or revokes them from `/admin/lecturers`.
 - **Admins** are promoted manually:
 
   ```sql
-  update profiles set role = 'admin' where id = '<auth-user-id>';
+  update profiles set role = 'admin', approved = true where id = '<auth-user-id>';
   ```
+
+  Admins land on `/dashboard`, which links to lecturer approvals and
+  cross-course attendance.
 
 If email confirmation is enabled in Supabase Auth, new users must confirm before
 they can log in. Set the project's Site URL to your app origin so confirmation
@@ -108,6 +109,27 @@ Lecturers create courses at `/courses`. Upload the class list as CSV with
 uppercased and deduplicated, and re-uploading updates names without creating
 duplicates. Each course page shows the roster, synced sessions, and verified
 attendance totals.
+
+## Device registration and check-in
+
+Students and lecturers register their phone at `/bind`. The browser generates a
+non-extractable ECDSA P-256 key pair, keeps the private key in IndexedDB, and
+sends only the public key to `bind_device`. One active device is allowed per
+account; a lecturer or admin resets it with `revoke_student_device`.
+
+Web Crypto only runs in a secure context. Use `localhost` on the development
+machine, or `pnpm dev:https` and open the HTTPS address on the phone. Opening
+`http://<lan-ip>:3000` lets pages load, but device registration and signed
+check-ins will be blocked by the browser.
+
+Students check in at `/home`: choose a course, tap the 6-digit code, and keep
+the receipt. The check-in is saved in IndexedDB first and syncs automatically
+when the phone has data.
+
+Lecturers open `/mark/<course-id>` from a course page. Starting a session works
+offline; the screen shows the code, keeps the display awake where the browser
+supports it, and closes at the planned end. Closed sessions queue for sync.
+Counts appear only after the session reaches the server.
 
 ## Database setup
 
@@ -154,7 +176,7 @@ and `pnpm lint` before pushing.
 3. Supabase auth screens and role routing (done, verified against a live project)
 4. PWA service worker and install prompt (done)
 5. Lecturer dashboard, course setup, roster upload, and reports (done)
-6. Student check-in and lecturer session capture
+6. Device registration, student check-in, and lecturer session capture (done)
 7. Vitest coverage for signing, CSV parsing, and sync logic
 
 ## Documentation

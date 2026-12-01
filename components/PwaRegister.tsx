@@ -11,7 +11,7 @@ type InstallPromptEvent = Event & {
 type IosNavigator = Navigator & { standalone?: boolean };
 
 const DISMISS_KEY = "chalkin-install-dismissed";
-const APP_ROUTE = /^\/(dashboard|home|courses|pending)(?:\/|$)/;
+const APP_ROUTE = /^\/(dashboard|home|courses|pending|bind|mark|admin)(?:\/|$)/;
 
 export function PwaRegister() {
   const pathname = usePathname();
