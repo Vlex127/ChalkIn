@@ -23,10 +23,11 @@ records sync when a connection returns.
   `components/PwaRegister.tsx` handles registration and install prompts.
 - Auth screens, dashboards, course setup, roster upload, and attendance reports.
 - Device registration at `/bind`, student check-in at `/home`, and lecturer
-  session capture at `/mark/[courseId]`.
+  session capture at `/mark/[courseId]`, plus phone rebind approvals for both
+  lecturers (`/courses`, `/courses/[id]`) and admins (`/admin/lecturers`).
 
-Remaining: broader test coverage (sync engine, server actions), lecturer-facing
-rebind approvals, and the pilot-risk items below.
+Remaining: pilot-risk items below (`pg_cron` scheduling, matric-number
+squatting, clock mismatch, IP-level rate limiting).
 
 ## Stack
 
@@ -166,12 +167,14 @@ For each pending submission, the server checks:
   Prompt students to enable automatic time.
 - **Rebind abuse.** A student can request a new phone from `/bind`
   (`request_device_rebind`, once per 24h); approval revokes the old device.
-  Admins approve at `/admin/lecturers`; the RPC also allows lecturers who
-  teach the student's courses, but there is no lecturer UI for it yet.
+  Admins approve at `/admin/lecturers` and lecturers approve for their enrolled
+  students at `/courses` and `/courses/[id]`.
 - **Rate limiting.** `/api/sync` is limited to 60 requests/minute per user via
   `consume_sync_quota`; there is no IP-level or global limit.
-- **Tests.** Vitest covers `lib/crypto/canonical.ts`, `lib/code.ts`, and
-  `lib/courses/csv.ts`. The sync engine and API route still need coverage.
+- **Tests.** Vitest covers `lib/crypto/canonical.ts`, `lib/code.ts`,
+  `lib/courses/csv.ts`, `lib/offline/outbox.ts`, `lib/offline/sync.ts`,
+  `app/api/sync/route.ts`, `app/api/export/attendance/route.ts`, and
+  `lib/courses/actions.ts` / `lib/admin/actions.ts`.
 
 ## Open questions
 

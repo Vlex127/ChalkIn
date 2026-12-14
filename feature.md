@@ -76,6 +76,9 @@ separates known gaps so the document does not imply work that is still pending.
 - Flagged check-in review with reason display and Verify/Reject actions
   (`components/courses/ReviewSubmissionForm.tsx`,
   `lib/courses/actions.ts`).
+- Phone rebind request approval for enrolled students on `/courses` and
+  `/courses/[id]` (`components/courses/CourseDeviceRebindForm.tsx`,
+  `approveStudentDeviceRebind` → `revoke_student_device`).
 - Admins can review flagged check-ins too, from the course drilldown at
   `/admin/attendance/[courseId]` (`review_submission` allows `is_admin()`).
 - Attendance CSV export at `GET /api/export/attendance`: department-wide for
@@ -124,8 +127,10 @@ separates known gaps so the document does not imply work that is still pending.
   - secure-context warning for plain HTTP LAN addresses;
   - self-service rebind: a student who lost their phone requests a reset from
     `/bind` (`request_device_rebind`, once per 24h); the request appears under
-    "Phone rebind requests" on `/admin/lecturers` and an admin approves it by
-    revoking the old device (`approveDeviceRebind` → `revoke_student_device`).
+    "Phone rebind requests" on `/admin/lecturers` (for admins) and on `/courses`
+    and `/courses/[id]` (for teaching lecturers), and approving revokes the old
+    device (`approveDeviceRebind` / `approveStudentDeviceRebind` →
+    `revoke_student_device`).
 - Canonical signed payloads:
   - `chalkin:submission:v1` for check-ins;
   - `chalkin:session:v1` for lecturer sessions;
@@ -196,8 +201,10 @@ separates known gaps so the document does not imply work that is still pending.
   `pnpm lint`, and `pnpm test` (`package.json`).
 - CI runs install, `tsc --noEmit`, lint, tests, and build
   (`.github/workflows/ci.yml`).
-- Vitest unit tests cover the canonical signing strings, the code generator,
-  and the roster CSV parser (`tests/`).
+- Vitest unit and route tests cover the canonical signing strings, the code
+  generator, the roster CSV parser, the IndexedDB outbox, the offline sync
+  engine, `/api/sync`, `/api/export/attendance`, and the course/admin server
+  actions (`tests/`).
 - `dev:https` supports phone testing where Web Crypto requires HTTPS.
 - Sample roster fixture: `class-list-test.csv`.
 
@@ -217,12 +224,9 @@ separates known gaps so the document does not imply work that is still pending.
 
 ## Known gaps and limitations
 
-- Test coverage is limited to pure modules; the sync engine, server actions,
-  and `/api/sync` route are untested.
-- Rebind approval UI is admin-only (`/admin/lecturers`); the
-  `revoke_student_device` RPC also permits lecturers who teach the student's
-  courses, but no lecturer-facing screen lists pending requests yet.
 - The 75% marker is advisory only and is not enforced.
 - The IndexedDB `cache` store is declared but unused.
 - Matric-number squatting and phone-clock mismatch remain pilot risks.
-- Some older docs still describe done work as remaining or use earlier designs.
+- `sweep_pending()` requires `pg_cron` to be enabled and scheduled in Supabase.
+- `/api/sync` rate limiting is per-user only (no IP-level or global limit).
+- Some older archive/flow docs still describe earlier designs.

@@ -5,6 +5,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { SupabaseSetupNotice } from "@/components/SupabaseSetupNotice";
 import { RosterUploadForm } from "@/components/courses/RosterUploadForm";
 import { ReviewSubmissionForm } from "@/components/courses/ReviewSubmissionForm";
+import { CourseDeviceRebindForm } from "@/components/courses/CourseDeviceRebindForm";
 import { SyncStatus } from "@/components/offline/SyncStatus";
 import { isSupabaseConfigured } from "@/lib/supabase/configured";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -74,6 +75,11 @@ const dateFormat = new Intl.DateTimeFormat("en-NG", {
   timeZone: "Africa/Lagos",
 });
 
+const rebindDateFormat = new Intl.DateTimeFormat("en-NG", {
+  dateStyle: "medium",
+  timeZone: "Africa/Lagos",
+});
+
 const formatDate = (value: string | null) =>
   value ? dateFormat.format(new Date(value)) : "—";
 
@@ -114,6 +120,7 @@ export default async function CourseDetailPage({
     sessionCountResult,
     summaryResult,
     flaggedResult,
+    rebindDevicesResult,
   ] = await Promise.all([
       supabase
         .from("courses")
@@ -149,6 +156,12 @@ export default async function CourseDetailPage({
         .eq("status", "flagged")
         .order("received_at", { ascending: false })
         .limit(50),
+      supabase
+        .from("devices")
+        .select("user_id, rebind_requested_at")
+        .is("revoked_at", null)
+        .not("rebind_requested_at", "is", null)
+        .neq("user_id", user.id),
     ]);
 
   const course = courseResult.data as Course | null;
@@ -171,6 +184,44 @@ export default async function CourseDetailPage({
       flaggedProfiles.set(student.id, student);
     }
   }
+
+  const rosterMatrics = new Set(roster.map((row) => row.matric_no));
+  const rebindDevices = (rebindDevicesResult.data ?? []) as {
+    user_id: string;
+    rebind_requested_at: string;
+  }[];
+  const rebindIds = rebindDevices.map((d) => d.user_id);
+  const rebindProfiles = new Map<string, StudentProfile>();
+  if (rebindIds.length > 0) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("id, full_name, matric_no")
+      .eq("role", "student")
+      .in("id", rebindIds);
+    for (const student of (data ?? []) as StudentProfile[]) {
+      rebindProfiles.set(student.id, student);
+    }
+  }
+  const rebinds = rebindDevices
+    .flatMap((d) => {
+      const student = rebindProfiles.get(d.user_id);
+      if (!student || !student.matric_no || !rosterMatrics.has(student.matric_no)) {
+        return [];
+      }
+      return [
+        {
+          user_id: d.user_id,
+          rebind_requested_at: d.rebind_requested_at,
+          full_name: student.full_name,
+          matric_no: student.matric_no,
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        new Date(a.rebind_requested_at).getTime() -
+        new Date(b.rebind_requested_at).getTime(),
+    );
 
   const expected = summary.reduce((total, row) => total + row.total_sessions, 0);
   const attended = summary.reduce((total, row) => total + row.attended, 0);
@@ -450,6 +501,55 @@ export default async function CourseDetailPage({
                     })}
                   </ul>
                 )}
+              </section>
+            ) : null}
+
+            {rebinds.length > 0 ? (
+              <section aria-labelledby="rebind-heading">
+                <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
+                  <h2
+                    id="rebind-heading"
+                    className="font-display text-2xl font-bold"
+                  >
+                    Phone rebind requests
+                  </h2>
+                  <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink/65">
+                    {rebinds.length} waiting
+                  </p>
+                </div>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-ink/70">
+                  Students on this class list who lost or replaced their phone
+                  ask for a new registration here. Approving resets their
+                  current device so they can register the new phone at /bind.
+                </p>
+                <ul className="mt-5 divide-y divide-ink/15 border-y border-ink/20 bg-paper">
+                  {rebinds.map((request) => (
+                    <li
+                      key={request.user_id}
+                      className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold">
+                          {request.full_name || "Unnamed student"}
+                        </p>
+                        <p className="mt-1 text-sm text-ink/65">
+                          {request.matric_no
+                            ? `Matric ${request.matric_no}`
+                            : "No matric number"}
+                          {" · "}
+                          Requested{" "}
+                          {rebindDateFormat.format(
+                            new Date(request.rebind_requested_at),
+                          )}
+                        </p>
+                      </div>
+                      <CourseDeviceRebindForm
+                        studentId={request.user_id}
+                        courseId={course.id}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : null}
 

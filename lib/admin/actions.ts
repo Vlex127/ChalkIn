@@ -110,6 +110,7 @@ export async function approveDeviceRebind(
   }
 
   revalidatePath("/admin/lecturers");
+  revalidatePath("/courses");
   revalidatePath("/bind");
   return { error: null };
 }

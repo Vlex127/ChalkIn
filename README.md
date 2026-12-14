@@ -24,7 +24,7 @@ ingestion, and RLS were verified against it.
 - Zod for request validation
 - `idb` for the IndexedDB queue
 - Web Crypto ECDSA P-256 device keys
-- Vitest for tests (planned)
+- Vitest for unit and route tests
 
 ## Getting started
 
@@ -45,6 +45,7 @@ pnpm dev:https  # local dev over HTTPS for phone testing
 pnpm build      # production build
 pnpm start      # run the production build
 pnpm lint       # eslint
+pnpm test       # vitest unit and route tests
 ```
 
 ## Environment variables
@@ -115,7 +116,9 @@ attendance totals.
 Students and lecturers register their phone at `/bind`. The browser generates a
 non-extractable ECDSA P-256 key pair, keeps the private key in IndexedDB, and
 sends only the public key to `bind_device`. One active device is allowed per
-account; a lecturer or admin resets it with `revoke_student_device`.
+account; a student who loses or replaces their phone can request a reset from
+`/bind`, and a teaching lecturer (from `/courses` or `/courses/[id]`) or admin
+(from `/admin/lecturers`) approves it via `revoke_student_device`.
 
 Web Crypto only runs in a secure context. Use `localhost` on the development
 machine, or `pnpm dev:https` and open the HTTPS address on the phone. Opening
@@ -133,7 +136,9 @@ Counts appear only after the session reaches the server.
 
 ## Database setup
 
-The initial migration is `supabase/migrations/20261112192000_init.sql` and is
+The four migrations under `supabase/migrations/` (`20261112192000_init.sql`,
+`20261118090000_import_roster_dedupe.sql`,
+`20261118120000_admin_approvals.sql`, and `20261201000000_hardening.sql`) are
 already applied to the live project. For a fresh project, link it and push:
 
 ```bash
@@ -165,9 +170,11 @@ account cannot read them offline.
 
 ## Testing
 
-No test runner is configured yet. Vitest will be added with the first tests for
-the canonical signing strings and the sync queue. Until then, run `pnpm build`
-and `pnpm lint` before pushing.
+Vitest (`pnpm test`) covers canonical signing strings, 6-digit code generation,
+CSV roster parsing, the IndexedDB outbox, the offline sync engine, `/api/sync`,
+`/api/export/attendance`, and the course/admin server actions. Run
+`pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`, and `pnpm build` before
+pushing.
 
 ## Roadmap
 
@@ -177,7 +184,7 @@ and `pnpm lint` before pushing.
 4. PWA service worker and install prompt (done)
 5. Lecturer dashboard, course setup, roster upload, and reports (done)
 6. Device registration, student check-in, and lecturer session capture (done)
-7. Vitest coverage for signing, CSV parsing, and sync logic
+7. Vitest coverage for signing, CSV parsing, sync logic, routes, and actions (done)
 
 ## Documentation
 

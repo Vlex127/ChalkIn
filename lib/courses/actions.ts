@@ -9,6 +9,7 @@ import { parseRosterCsv, type RosterRow } from "./csv";
 export type CourseFormState = { error: string | null };
 export type RosterFormState = { error: string | null; message: string | null };
 export type ReviewFormState = { error: string | null; message: string | null };
+export type DeviceRebindState = { error: string | null };
 
 const NOT_CONFIGURED = "Supabase is not configured yet.";
 
@@ -205,4 +206,67 @@ export async function reviewFlaggedSubmission(
     error: null,
     message: decision === "verified" ? "Check-in verified." : "Check-in rejected.",
   };
+}
+
+export async function approveStudentDeviceRebind(
+  courseId: string | null,
+  _prev: DeviceRebindState,
+  formData: FormData,
+): Promise<DeviceRebindState> {
+  const studentId = read(formData, "studentId");
+  if (!UUID.test(studentId) || (courseId !== null && !UUID.test(courseId))) {
+    return { error: "That request is not valid." };
+  }
+
+  let supabase;
+  try {
+    supabase = await createSupabaseServerClient();
+  } catch {
+    return { error: NOT_CONFIGURED };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in again to continue." };
+
+  const { data: profileData } = await supabase
+    .from("profiles")
+    .select("role, approved")
+    .eq("id", user.id)
+    .maybeSingle();
+  const profile = profileData as { role: string; approved: boolean } | null;
+
+  if (
+    !profile?.approved ||
+    (profile.role !== "lecturer" && profile.role !== "admin")
+  ) {
+    return {
+      error: "Only an approved lecturer or departmental head can reset phones.",
+    };
+  }
+
+  const { error } = await supabase.rpc("revoke_student_device", {
+    p_student: studentId,
+  });
+  if (error) {
+    if (error.message.includes("not_allowed")) {
+      return {
+        error: "You do not teach a course this student is enrolled in.",
+      };
+    }
+    console.error("approveStudentDeviceRebind failed", {
+      code: error.code,
+      message: error.message,
+    });
+    return { error: "Could not reset the phone. Try again." };
+  }
+
+  revalidatePath("/courses");
+  if (courseId !== null) {
+    revalidatePath(`/courses/${courseId}`);
+  }
+  revalidatePath("/admin/lecturers");
+  revalidatePath("/bind");
+  return { error: null };
 }

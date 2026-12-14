@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { SupabaseSetupNotice } from "@/components/SupabaseSetupNotice";
 import { CreateCourseForm } from "@/components/courses/CreateCourseForm";
+import { CourseDeviceRebindForm } from "@/components/courses/CourseDeviceRebindForm";
 import { isSupabaseConfigured } from "@/lib/supabase/configured";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -41,6 +42,11 @@ const groupCounts = (rows: Array<{ course_id: string }>) => {
   }
   return counts;
 };
+
+const dateFormat = new Intl.DateTimeFormat("en-NG", {
+  dateStyle: "medium",
+  timeZone: "Africa/Lagos",
+});
 
 export default async function LecturerCoursesPage() {
   if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
@@ -87,6 +93,55 @@ export default async function LecturerCoursesPage() {
     (sessions.data ?? []) as Array<{ course_id: string }>,
   );
 
+  const { data: rebindDevices } = await supabase
+    .from("devices")
+    .select("user_id, rebind_requested_at")
+    .is("revoked_at", null)
+    .not("rebind_requested_at", "is", null)
+    .neq("user_id", user.id);
+
+  const rebindIds = (rebindDevices ?? []).map((d) => d.user_id as string);
+  const rebindProfiles = new Map<
+    string,
+    { full_name: string | null; matric_no: string | null }
+  >();
+  if (rebindIds.length > 0) {
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name, matric_no")
+      .eq("role", "student")
+      .in("id", rebindIds);
+    for (const student of (profiles ?? []) as {
+      id: string;
+      full_name: string | null;
+      matric_no: string | null;
+    }[]) {
+      rebindProfiles.set(student.id, student);
+    }
+  }
+
+  const rebinds = ((rebindDevices ?? []) as {
+    user_id: string;
+    rebind_requested_at: string;
+  }[])
+    .flatMap((d) => {
+      const student = rebindProfiles.get(d.user_id);
+      if (!student) return [];
+      return [
+        {
+          user_id: d.user_id,
+          rebind_requested_at: d.rebind_requested_at,
+          full_name: student.full_name,
+          matric_no: student.matric_no,
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        new Date(a.rebind_requested_at).getTime() -
+        new Date(b.rebind_requested_at).getTime(),
+    );
+
   return (
     <div className="min-h-dvh bg-chalk">
       <AppHeader section="Lecturer" />
@@ -114,75 +169,123 @@ export default async function LecturerCoursesPage() {
         </header>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:gap-12">
-          <section aria-labelledby="course-list-heading">
-            <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
-              <h2
-                id="course-list-heading"
-                className="font-display text-2xl font-bold"
-              >
-                Your courses
-              </h2>
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink/65">
-                {courses.length} total
-              </p>
-            </div>
-
-            {linksError ? (
-              <div
-                role="alert"
-                className="mt-6 border-l-4 border-red-500 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800"
-              >
-                Courses could not be loaded. Refresh the page or try again.
-              </div>
-            ) : courses.length === 0 ? (
-              <div className="mt-6 border-2 border-dashed border-ink/30 bg-paper px-5 py-8 sm:px-7">
-                <p className="font-semibold">No courses yet</p>
-                <p className="mt-2 max-w-lg text-sm leading-6 text-ink/70">
-                  Use the form to create your first course. You can upload the
-                  class list as soon as it exists.
+          <div className="space-y-12">
+            <section aria-labelledby="course-list-heading">
+              <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
+                <h2
+                  id="course-list-heading"
+                  className="font-display text-2xl font-bold"
+                >
+                  Your courses
+                </h2>
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink/65">
+                  {courses.length} total
                 </p>
               </div>
-            ) : (
-              <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-                {courses.map((course) => (
-                  <li key={course.id}>
-                    <Link
-                      href={`/courses/${course.id}`}
-                      className="group flex h-full flex-col border-2 border-ink bg-paper p-5 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-coral hover:shadow-soft"
+
+              {linksError ? (
+                <div
+                  role="alert"
+                  className="mt-6 border-l-4 border-red-500 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800"
+                >
+                  Courses could not be loaded. Refresh the page or try again.
+                </div>
+              ) : courses.length === 0 ? (
+                <div className="mt-6 border-2 border-dashed border-ink/30 bg-paper px-5 py-8 sm:px-7">
+                  <p className="font-semibold">No courses yet</p>
+                  <p className="mt-2 max-w-lg text-sm leading-6 text-ink/70">
+                    Use the form to create your first course. You can upload the
+                    class list as soon as it exists.
+                  </p>
+                </div>
+              ) : (
+                <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {courses.map((course) => (
+                    <li key={course.id}>
+                      <Link
+                        href={`/courses/${course.id}`}
+                        className="group flex h-full flex-col border-2 border-ink bg-paper p-5 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-coral hover:shadow-soft"
+                      >
+                        <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-coralDeep">
+                          {course.semester}
+                        </p>
+                        <h3 className="mt-2 break-words font-display text-2xl font-bold">
+                          {course.code}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-sm text-ink/70">
+                          {course.title || "No title added"}
+                        </p>
+                        <dl className="mt-auto grid grid-cols-2 gap-4 border-t border-ink/15 pt-4 text-sm">
+                          <div>
+                            <dt className="text-ink/65">Students</dt>
+                            <dd className="mt-0.5 font-bold tabular-nums">
+                              {rosterCounts.get(course.id) ?? 0}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-ink/65">Sessions</dt>
+                            <dd className="mt-0.5 font-bold tabular-nums">
+                              {sessionCounts.get(course.id) ?? 0}
+                            </dd>
+                          </div>
+                        </dl>
+                        <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ink">
+                          Open course
+                          <span aria-hidden="true">→</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {rebinds.length > 0 ? (
+              <section aria-labelledby="rebind-heading">
+                <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
+                  <h2
+                    id="rebind-heading"
+                    className="font-display text-2xl font-bold"
+                  >
+                    Phone rebind requests
+                  </h2>
+                  <p className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink/65">
+                    {rebinds.length} waiting
+                  </p>
+                </div>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-ink/70">
+                  Students enrolled in your courses who lost or replaced their
+                  phone ask for a new registration here. Approving resets their
+                  current device so they can register the new phone at /bind.
+                </p>
+                <ul className="mt-5 divide-y divide-ink/15 border-y border-ink/20 bg-paper">
+                  {rebinds.map((request) => (
+                    <li
+                      key={request.user_id}
+                      className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
                     >
-                      <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-coralDeep">
-                        {course.semester}
-                      </p>
-                      <h3 className="mt-2 break-words font-display text-2xl font-bold">
-                        {course.code}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-sm text-ink/70">
-                        {course.title || "No title added"}
-                      </p>
-                      <dl className="mt-auto grid grid-cols-2 gap-4 border-t border-ink/15 pt-4 text-sm">
-                        <div>
-                          <dt className="text-ink/65">Students</dt>
-                          <dd className="mt-0.5 font-bold tabular-nums">
-                            {rosterCounts.get(course.id) ?? 0}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-ink/65">Sessions</dt>
-                          <dd className="mt-0.5 font-bold tabular-nums">
-                            {sessionCounts.get(course.id) ?? 0}
-                          </dd>
-                        </div>
-                      </dl>
-                      <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ink">
-                        Open course
-                        <span aria-hidden="true">→</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                      <div className="min-w-0">
+                        <p className="font-semibold">
+                          {request.full_name || "Unnamed student"}
+                        </p>
+                        <p className="mt-1 text-sm text-ink/65">
+                          {request.matric_no
+                            ? `Matric ${request.matric_no}`
+                            : "No matric number"}
+                          {" · "}
+                          Requested{" "}
+                          {dateFormat.format(
+                            new Date(request.rebind_requested_at),
+                          )}
+                        </p>
+                      </div>
+                      <CourseDeviceRebindForm studentId={request.user_id} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
 
           <aside className="lg:sticky lg:top-8 lg:self-start">
             <section

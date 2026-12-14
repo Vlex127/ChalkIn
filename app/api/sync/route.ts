@@ -173,6 +173,11 @@ export async function POST(req: Request) {
       continue;
     }
 
+    if (item.kind === "session" && !profile.approved) {
+      results.push({ id: item.payload.id, ok: false, error: "not_allowed" });
+      continue;
+    }
+
     const message =
       item.kind === "submission"
         ? canonicalSubmission(item.payload)
