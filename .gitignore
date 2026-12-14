@@ -6,3 +6,11 @@ build/
 .env.local
 .DS_Store
 *.log
+next-env.d.ts
+*.tsbuildinfo
+certificates/
+
+# Supabase CLI local state
+supabase/.temp/
+.vercel
+.env*

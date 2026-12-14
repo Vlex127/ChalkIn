@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { PwaRegister } from "@/components/PwaRegister";
 import "./globals.css";
 
 const SITE_URL = "https://chalkin.com";
 const SITE_NAME = "ChalkIn";
 const SITE_DESCRIPTION =
-  "Describe what ChalkIn does in one clear sentence — this becomes your default meta description and OG description.";
+  "ChalkIn lets lecturers take class attendance without internet, then syncs automatically when the network returns. Built for Nigerian universities.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -14,7 +15,13 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
-  keywords: ["ChalkIn"],
+  keywords: [
+    "ChalkIn",
+    "offline attendance",
+    "Nigerian universities",
+    "class attendance",
+    "student attendance app",
+  ],
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
@@ -40,7 +47,7 @@ export const metadata: Metadata = {
 
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_NG",
     url: SITE_URL,
     siteName: SITE_NAME,
     title: SITE_NAME,
@@ -81,7 +88,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a0a0a",
+  themeColor: "#F8F6F2",
 };
 
 export default function RootLayout({
@@ -90,8 +97,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="antialiased">
+    <html lang="en-NG">
+      <body className="min-h-dvh bg-chalk font-sans text-ink antialiased">
+        <a
+          href="#main-content"
+          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-chalk transition-transform focus-visible:translate-y-0"
+        >
+          Skip to content
+        </a>
         {/* Organization/WebSite structured data — adjust to your real entity */}
         <JsonLd
           data={{
@@ -103,6 +116,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <PwaRegister />
       </body>
     </html>
   );

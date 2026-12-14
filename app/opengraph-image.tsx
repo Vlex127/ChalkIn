@@ -1,13 +1,10 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "ChalkIn";
+export const alt = "ChalkIn — Offline attendance for Nigerian universities";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Auto-generated share-card image — no design file needed. Next.js serves
-// this at /opengraph-image and next/link previews, Twitter, Slack, iMessage
-// etc. all pick it up automatically via the metadata in layout.tsx.
 export default async function OpengraphImage() {
   return new ImageResponse(
     (
@@ -19,15 +16,38 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0a0a0a",
-          color: "#fafafa",
-          fontSize: 64,
-          fontWeight: 600,
+          background: "#F8F6F2",
+          color: "#25232B",
+          padding: 48,
+          textAlign: "center",
         }}
       >
-        ChalkIn
+        <div
+          style={{
+            display: "flex",
+            fontSize: 104,
+            fontWeight: 900,
+            letterSpacing: "-0.06em",
+            lineHeight: 1,
+          }}
+        >
+          <span style={{ color: "#FF725E" }}>C</span>
+          <span>halkIn</span>
+        </div>
+        <div
+          style={{
+            width: 440,
+            height: 8,
+            marginTop: 14,
+            borderRadius: 999,
+            background: "#FF725E",
+          }}
+        />
+        <div style={{ fontSize: 30, color: "#6B6670", marginTop: 30 }}>
+          Offline attendance for Nigerian universities
+        </div>
       </div>
     ),
-    { ...size }
+    { ...size },
   );
 }

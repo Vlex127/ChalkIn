@@ -1,9 +1,35 @@
 {
+  "id": "/",
   "name": "ChalkIn",
   "short_name": "ChalkIn",
-  "start_url": "/",
+  "description": "Offline attendance for Nigerian universities.",
+  "lang": "en-NG",
+  "start_url": "/dashboard",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0a0a0a",
-  "icons": []
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#F8F6F2",
+  "theme_color": "#F8F6F2",
+  "categories": ["education", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
